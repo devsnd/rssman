@@ -1,5 +1,6 @@
-# Channel data (runtime data, incl. .lock and *.json.tmp files)
+# Channel and filter data (runtime data, incl. .lock and .tmp files)
 /channels/
+/filters.json*
 
 # Local deploy script
 /deploy.sh

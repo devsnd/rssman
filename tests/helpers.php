@@ -81,13 +81,16 @@ final class TestClient
     /** @var list<string> */
     public array $requested = [];
     public readonly string $channelsDirectory;
+    public readonly string $filtersFile;
     private readonly App $app;
 
     /** @param callable(string): string $download */
     public function __construct(callable $download)
     {
-        $this->channelsDirectory = temporaryDirectory() . '/channels';
-        $this->app = new App($this->channelsDirectory, INDEX_HTML, function (string $url) use ($download): string {
+        $directory = temporaryDirectory();
+        $this->channelsDirectory = "$directory/channels";
+        $this->filtersFile = "$directory/filters.json";
+        $this->app = new App($this->channelsDirectory, $this->filtersFile, INDEX_HTML, function (string $url) use ($download): string {
             $this->requested[] = $url;
             return $download($url);
         });
@@ -140,6 +143,12 @@ final class TestClient
     public function storedItems(string $name): mixed
     {
         return json_decode(file_get_contents("$this->channelsDirectory/$name.json"), true);
+    }
+
+    /** @return mixed decoded content of the filter file */
+    public function storedFilters(): mixed
+    {
+        return json_decode(file_get_contents($this->filtersFile), true);
     }
 }
 

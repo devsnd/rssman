@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace RssMan;
 
-/** Routes requests to the feed filter and channel endpoints. */
+/** Routes requests to the feed filter, saved filter and channel endpoints. */
 final class App
 {
-    private const MAX_PATTERN_LENGTH = 500;
+    public const MAX_PATTERN_LENGTH = 500;
+    public const YOUTUBE_CHANNEL_ID = '/^UC[A-Za-z0-9_-]{22}$/D';
+    /** Channel page URLs like https://www.youtube.com/channel/UC.../videos?si=... */
+    private const YOUTUBE_CHANNEL_URL = '~^(?i:https?://(?:www\.|m\.)?youtube\.com)/channel/(UC[A-Za-z0-9_-]{22})(?:[/?#].*)?$~D';
     private const YOUTUBE_FEED_URL = 'https://www.youtube.com/feeds/videos.xml?channel_id=%s';
-    private const YOUTUBE_CHANNEL_ID = '/^UC[A-Za-z0-9_-]{22}$/D';
     private const BOOLEAN_VALUES = [
         '1' => true, 'true' => true, 't' => true, 'yes' => true, 'y' => true, 'on' => true,
         '0' => false, 'false' => false, 'f' => false, 'no' => false, 'n' => false, 'off' => false,
@@ -20,6 +22,7 @@ final class App
     /** @param ?callable(string): string $download replaces Feed::download (for tests) */
     public function __construct(
         private readonly string $channelsDirectory,
+        private readonly string $filtersFile,
         private readonly string $indexHtml,
         ?callable $download = null,
     ) {
@@ -32,6 +35,7 @@ final class App
         $root = dirname(__DIR__);
         return new self(
             getenv('RSSMAN_CHANNELS_DIR') ?: "$root/channels",
+            getenv('RSSMAN_FILTERS_FILE') ?: "$root/filters.json",
             getenv('RSSMAN_INDEX_HTML') ?: "$root/rssman/static/index.html",
         );
     }
@@ -50,6 +54,7 @@ final class App
         $method = $request->method === 'HEAD' ? 'GET' : $request->method;
         $path = $request->path;
         $channels = new Channels($this->channelsDirectory, $this->download);
+        $filters = new Filters($this->filtersFile);
 
         if ($path === '/') {
             self::allow($method, 'GET');
@@ -62,6 +67,29 @@ final class App
         if ($path === '/filter-rss') {
             self::allow($method, 'GET');
             return $this->filterRss($request);
+        }
+        if ($path === '/filter') {
+            self::allow($method, 'GET', 'POST');
+            return $method === 'GET'
+                ? Response::json($filters->list())
+                : Response::json($filters->create(self::jsonBody($request, required: true)), 201);
+        }
+        if (preg_match('~^/filter/([^/]+)$~D', $path, $match)) {
+            self::allow($method, 'GET', 'POST', 'PUT', 'DELETE');
+            $slug = self::filterSlug($match[1]);
+            return match ($method) {
+                'GET' => Response::json($filters->get($slug)),
+                'POST', 'PUT' => Response::json($filters->update($slug, self::jsonBody($request, required: true))),
+                'DELETE' => (function () use ($filters, $slug): Response {
+                    $filters->delete($slug);
+                    return new Response(204);
+                })(),
+            };
+        }
+        if (preg_match('~^/f/([^/]+)$~D', $path, $match)) {
+            self::allow($method, 'GET');
+            $filter = $filters->get(self::filterSlug($match[1]));
+            return $this->filteredFeed($filter['url'], $filter['filter'], $filter['exclude'], $filter['fields'], $filter['case_sensitive'], $request->url);
         }
         if ($path === '/channel') {
             self::allow($method, 'GET');
@@ -139,8 +167,17 @@ final class App
             throw validationError($errors);
         }
 
+        return $this->filteredFeed($url, $patterns['filter'], $patterns['exclude'], array_values(array_unique($fields)), $caseSensitive, $request->url);
+    }
+
+    /**
+     * @param list<string> $fields keys of Feed::FIELD_TAGS
+     * @param string $selfUrl URL of this response, for the feed's self link
+     */
+    private function filteredFeed(string $url, ?string $filter, ?string $exclude, array $fields, bool $caseSensitive, string $selfUrl): Response
+    {
         $compiled = [];
-        foreach ($patterns as $name => $pattern) {
+        foreach (['filter' => $filter, 'exclude' => $exclude] as $name => $pattern) {
             try {
                 $compiled[$name] = $pattern === null ? null : Feed::compilePattern($pattern, $caseSensitive);
             } catch (RegexError $error) {
@@ -153,11 +190,13 @@ final class App
                 throw new HttpError(400, 'url must be an http(s) URL or a YouTube channel ID (UC...)');
             }
             $url = sprintf(self::YOUTUBE_FEED_URL, $url);
+        } elseif (preg_match(self::YOUTUBE_CHANNEL_URL, $url, $match) === 1) {
+            $url = sprintf(self::YOUTUBE_FEED_URL, $match[1]);
         }
 
         try {
             $data = ($this->download)($url);
-            [$content, $mediaType] = Feed::filter($data, $compiled['filter'], $compiled['exclude'], array_values(array_unique($fields)));
+            [$content, $mediaType] = Feed::filter($data, $compiled['filter'], $compiled['exclude'], $fields, $selfUrl);
         } catch (InvalidUrlError $error) {
             throw new HttpError(400, $error->getMessage());
         } catch (RegexError $error) {
@@ -183,6 +222,15 @@ final class App
             throw validationError([Channels::nameError(['path', 'name'])]);
         }
         return $name;
+    }
+
+    private static function filterSlug(string $segment): string
+    {
+        $slug = rawurldecode($segment);
+        if (!Filters::isValidSlug($slug)) {
+            throw validationError([Filters::slugError(['path', 'slug'])]);
+        }
+        return $slug;
     }
 
     /** @return mixed the decoded JSON body (objects as stdClass), or null if it is empty */

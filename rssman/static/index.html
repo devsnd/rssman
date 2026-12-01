@@ -236,6 +236,9 @@
       .actions {
         justify-content: flex-end;
       }
+      .save-result {
+        margin: 1rem 0 0;
+      }
       a {
         color: var(--accent);
       }
@@ -264,7 +267,8 @@
                     <h2>Feed and filters</h2>
                     <form @submit.prevent="fetchPreview">
                         <label class="field">
-                            Feed URL <small>(or YouTube channel ID)</small>
+                            Feed URL <small>(or YouTube channel URL or
+                                ID)</small>
                             <input
                                 v-model.trim="url"
                                 type="text"
@@ -319,6 +323,42 @@
                             @click="copy(filteredUrl, 'filter', 'urlInput')">
                             {{ copiedKey === "filter" ? "Copied" : "Copy" }}
                         </button>
+                    </div>
+                </section>
+
+                <section v-if="preview">
+                    <h2>Save filter</h2>
+                    <p class="hint">Save these settings under a name to get a
+                        short feed URL.</p>
+                    <form class="row inline-form" @submit.prevent="saveFilter">
+                        <input
+                            v-model.trim="slug"
+                            type="text"
+                            required
+                            :pattern="slugPattern"
+                            :title="slugHint"
+                            placeholder="my-filter" />
+                        <button type="submit"
+                            :disabled="savingFilter || isStale">
+                            {{ savingFilter ? "Saving…" : "Save filter" }}
+                        </button>
+                    </form>
+                    <p v-if="isStale" class="stale">Fetch the preview again
+                        before saving.</p>
+                    <div v-if="saveError" class="error save-result">{{
+                        saveError }}</div>
+                    <div v-if="savedFilterUrl" class="field save-result">
+                        Saved as “{{ savedSlug }}” <small>(add this URL to
+                            your podcast app)</small>
+                        <div class="result-url">
+                            <input ref="savedUrlInput" :value="savedFilterUrl"
+                                type="text" readonly
+                                @focus="$event.target.select()" />
+                            <button type="button" class="secondary"
+                                @click="copy(savedFilterUrl, 'saved', 'savedUrlInput')">
+                                {{ copiedKey === "saved" ? "Copied" : "Copy" }}
+                            </button>
+                        </div>
                     </div>
                 </section>
 
@@ -613,6 +653,13 @@
             error: "",
             preview: null,
             lastFetchedUrl: null,
+            // Saving the previewed filter (pattern mirrors SLUG_PATTERN in filters.php)
+            slug: "",
+            slugPattern: "[A-Za-z0-9\\-]{1,64}",
+            slugHint: "Letters, digits and '-' (max. 64)",
+            savingFilter: false,
+            saveError: "",
+            savedSlug: null,
             // Channels view (pattern mirrors NAME_PATTERN in channels.php)
             namePattern: "[A-Za-z0-9][A-Za-z0-9_\\-]{0,63}",
             nameHint: "Letters, digits, '-' and '_' (max. 64, starting with a letter or digit)",
@@ -649,6 +696,10 @@
           isStale() {
             return this.lastFetchedUrl !== null && this.lastFetchedUrl !== this.filteredUrl;
           },
+          savedFilterUrl() {
+            if (!this.savedSlug) return "";
+            return new URL(`f/${encodeURIComponent(this.savedSlug)}`, window.location.href).href;
+          },
           channelFeedUrl() {
             if (!this.selectedChannel) return "";
             return new URL(`c/${encodeURIComponent(this.selectedChannel.name)}`, window.location.href).href;
@@ -662,6 +713,9 @@
         watch: {
           filteredUrl() {
             if (this.copiedKey === "filter") this.copiedKey = null;
+            // The saved URL belongs to the previous settings.
+            this.savedSlug = null;
+            this.saveError = "";
           },
           view(view) {
             history.replaceState(null, "", view === "channels" ? "#channels" : location.pathname + location.search);
@@ -689,6 +743,28 @@
             } finally {
               this.lastFetchedUrl = requestUrl;
               this.loading = false;
+            }
+          },
+          async saveFilter() {
+            if (this.isStale) return;
+            this.savingFilter = true;
+            this.saveError = "";
+            this.savedSlug = null;
+            try {
+              const saved = await api("POST", "filter", {
+                slug: this.slug,
+                url: this.url,
+                filter: this.include || null,
+                exclude: this.exclude || null,
+                fields: this.fields,
+                case_sensitive: this.caseSensitive,
+              });
+              this.savedSlug = saved.slug;
+              this.copiedKey = null;
+            } catch (exc) {
+              this.saveError = exc.message;
+            } finally {
+              this.savingFilter = false;
             }
           },
           async copy(text, key, inputRef) {

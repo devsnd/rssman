@@ -1,5 +1,5 @@
 #   docker build -t rssman .
-#   docker run -p 8000:8000 -v rssman-channels:/app/channels rssman
+#   docker run -p 8000:8000 -v rssman-channels:/app/channels -v rssman-data:/app/data rssman
 FROM php:8.4-apache
 
 # Production settings (no error output in responses), enough memory to parse 20 MB feeds,
@@ -19,11 +19,15 @@ WORKDIR /app
 COPY rssman rssman
 COPY public public
 
-RUN mkdir -p /app/channels && chown www-data:www-data /app/channels
+RUN mkdir -p /app/channels /app/data && chown www-data:www-data /app/channels /app/data
 
 # Channel files live here; mount a volume or host directory to keep them across restarts,
 # e.g. `docker run -v rssman-channels:/app/channels ...` or `-v ./channels:/app/channels`.
 ENV RSSMAN_CHANNELS_DIR=/app/channels
 VOLUME /app/channels
+
+# Saved filters (filters.json), in a directory so the file can be replaced atomically.
+ENV RSSMAN_FILTERS_FILE=/app/data/filters.json
+VOLUME /app/data
 
 EXPOSE 8000

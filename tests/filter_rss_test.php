@@ -56,7 +56,7 @@ $tests = [
         );
 
         assertSame(200, $response->status);
-        assertSame('application/atom+xml; charset=utf-8', $response->headers['Content-Type']);
+        assertSame('text/xml; charset=utf-8', $response->headers['Content-Type']);
         assertSame([FEED_URL], $client->requested);
 
         $titles = entryTitles($response->body);
@@ -206,6 +206,39 @@ $tests = [
         assertSame(7, count(entryTitles($response->body)));
     },
 
+    'YouTube channel URL is converted to feed URL' => function (): void {
+        $urls = [
+            'https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA',
+            'https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA/',
+            'https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA/videos',
+            'https://youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA?si=abc',
+            'http://m.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA',
+            'HTTPS://WWW.YouTube.com/channel/UCaTznQhurW5AaiYPbhEA-KA',
+        ];
+        foreach ($urls as $url) {
+            $client = feedClient();
+            $response = $client->get('/filter-rss', ['url' => $url, 'filter' => 'Wading Through AI']);
+            assertSame(200, $response->status, $url);
+            assertSame([FEED_URL], $client->requested, $url);
+            assertSame(7, count(entryTitles($response->body)));
+        }
+    },
+
+    'other YouTube URLs are fetched unchanged' => function (): void {
+        $urls = [
+            'https://www.youtube.com/channel/UCtooShort',
+            'https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KAx',
+            'https://www.youtube.com/user/UCaTznQhurW5AaiYPbhEA-KA',
+            'https://evil.example/www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA',
+            'https://www.youtube.com.evil.example/channel/UCaTznQhurW5AaiYPbhEA-KA',
+        ];
+        foreach ($urls as $url) {
+            $client = feedClient();
+            $client->get('/filter-rss', ['url' => $url]);
+            assertSame([$url], $client->requested);
+        }
+    },
+
     'invalid YouTube channel ID returns 400' => function (): void {
         foreach (['UCtooShort', 'not-a-channel', 'UCaTznQhurW5AaiYPbhEA-KA&x=1', "UCaTznQhurW5AaiYPbhEA-KA\n", ''] as $value) {
             $client = feedClient();
@@ -230,6 +263,24 @@ $tests = [
     'filter RSS podcast feed by description' => function (): void {
         [$content] = Feed::filter(PODCAST_RSS, Feed::compilePattern('Crabs', true), null, ['description']);
         assertSame(['Episode 2: Rust'], xpathValues($content, '//item/title'));
+    },
+
+    'self link points to the filtered feed' => function (): void {
+        [$content] = Feed::filter(PODCAST_RSS, null, null, ['title'], 'https://rssman.example/filter-rss?url=x&filter=y');
+        assertSame(['https://rssman.example/filter-rss?url=x&filter=y'], xpathValues($content, '/rss/channel/atom:link[@rel="self"]/@href'));
+        [$content] = Feed::filter(PODCAST_RSS, null, null, ['title']);
+        assertSame(['https://example.com/feed.xml'], xpathValues($content, '/rss/channel/atom:link[@rel="self"]/@href'));
+
+        $client = feedClient();
+        $response = $client->get('/filter-rss', ['url' => FEED_URL, 'filter' => 'Wading']);
+        assertSame(
+            ['http://testserver/filter-rss?url=' . rawurlencode(FEED_URL) . '&filter=Wading'],
+            xpathValues($response->body, '/atom:feed/atom:link[@rel="self"]/@href'),
+        );
+        assertSame(
+            ['https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA'],
+            xpathValues($response->body, '/atom:feed/atom:link[@rel="alternate"]/@href'),
+        );
     },
 
     'output is converted to UTF-8' => function (): void {
