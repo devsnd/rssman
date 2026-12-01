@@ -16,6 +16,7 @@ const PODCAST_RSS = <<<'XML'
         <title>Example Podcast</title>
         <atom:link href="https://example.com/feed.xml" rel="self" type="application/rss+xml"/>
         <itunes:author>Someone</itunes:author>
+        <itunes:image href="https://example.com/artwork.jpg"/>
         <item>
           <title>Episode 1: Python</title>
           <description>All about snakes</description>
@@ -24,6 +25,7 @@ const PODCAST_RSS = <<<'XML'
         <item>
           <title>Episode 2: Rust</title>
           <description>Crabs and Python bindings</description>
+          <pubDate>Mon, 02 Feb 2026 10:00:00 +0100</pubDate>
           <itunes:duration>10:00</itunes:duration>
         </item>
       </channel>
@@ -33,6 +35,11 @@ const PODCAST_RSS = <<<'XML'
 function feedClient(): TestClient
 {
     return TestClient::withFixture('youtube_molly_rocket.xml');
+}
+
+function podcastClient(): TestClient
+{
+    return new TestClient(static fn (string $url): string => PODCAST_RSS);
 }
 
 $tests = [
@@ -56,7 +63,7 @@ $tests = [
         );
 
         assertSame(200, $response->status);
-        assertSame('text/xml; charset=utf-8', $response->headers['Content-Type']);
+        assertSame('application/rss+xml; charset=utf-8', $response->headers['Content-Type']);
         assertSame([FEED_URL], $client->requested);
 
         $titles = entryTitles($response->body);
@@ -65,13 +72,26 @@ $tests = [
             assertContains('Wading Through AI', $title);
         }
         assertTrue(in_array("What's in a Token? [Wading Through AI - Episode 11]", $titles, true));
+        assertSame(['Molly Rocket'], xpathValues($response->body, '/rss/channel/title'));
+    },
 
-        // Feed metadata and namespace prefixes are preserved.
-        assertSame(['Molly Rocket'], xpathValues($response->body, '/atom:feed/atom:title'));
-        assertContains('<feed xmlns:yt=', $response->body);
-        assertContains('xmlns="http://www.w3.org/2005/Atom"', $response->body);
-        assertContains('<yt:videoId>aQvSG8paVjM</yt:videoId>', $response->body);
-        assertContains('<media:group>', $response->body);
+    'filtered feed is RSS built like channel feeds' => function (): void {
+        $response = feedClient()->get('/filter-rss', ['url' => FEED_URL, 'filter' => 'Notebooks']);
+        $body = $response->body;
+        $video = 'https://www.youtube.com/watch?v=-vD1NisQxyY';
+        $thumbnail = 'https://i2.ytimg.com/vi/-vD1NisQxyY/hqdefault.jpg';
+
+        assertSame(['2.0'], xpathValues($body, '/rss/@version'));
+        assertSame(['Molly Rocket'], xpathValues($body, '/rss/channel/title'));
+        assertSame(['Molly Rocket'], xpathValues($body, '/rss/channel/description'));
+        assertSame([$thumbnail], xpathValues($body, '/rss/channel/itunes:image/@href'));
+        assertSame(['A Note About Notebooks'], xpathValues($body, '/rss/channel/item/title'));
+        assertSame([$video], xpathValues($body, '/rss/channel/item/link'));
+        assertSame([$video], xpathValues($body, '/rss/channel/item/guid'));
+        assertSame([$video], xpathValues($body, '/rss/channel/item/enclosure/@url'));
+        assertSame(['Thu, 12 Nov 2026 04:57:52 +0000'], xpathValues($body, '/rss/channel/item/pubDate'));
+        assertSame([$thumbnail], xpathValues($body, '/rss/channel/item/itunes:image/@href'));
+        assertContains('help find a US distributor for Kozo', xpathValues($body, '/rss/channel/item/description')[0]);
     },
 
     'filter is case-insensitive by default' => function (): void {
@@ -250,52 +270,55 @@ $tests = [
     },
 
     'filter RSS podcast feed' => function (): void {
-        [$content, $mediaType] = Feed::filter(PODCAST_RSS, Feed::compilePattern('python', false), null, ['title']);
+        $response = podcastClient()->get('/filter-rss', ['url' => 'https://example.com/feed.xml', 'filter' => 'python']);
+        $body = $response->body;
 
-        assertSame('application/rss+xml', $mediaType);
-        assertSame(['Episode 1: Python'], xpathValues($content, '/rss/channel/item/title'));
-        assertSame(['Example Podcast'], xpathValues($content, '/rss/channel/title'));
-        assertContains('<itunes:author>Someone</itunes:author>', $content);
-        assertContains('<atom:link ', $content);
-        assertContains('<enclosure url="https://example.com/1.mp3"', $content);
+        assertSame(['Episode 1: Python'], entryTitles($body));
+        assertSame(['Example Podcast'], xpathValues($body, '/rss/channel/title'));
+        assertSame(['https://example.com/1.mp3'], xpathValues($body, '//item/enclosure/@url'));
+        assertSame(['audio/mpeg'], xpathValues($body, '//item/enclosure/@type'));
+        assertSame(['All about snakes'], xpathValues($body, '//item/description'));
+        assertSame(['https://example.com/artwork.jpg'], xpathValues($body, '/rss/channel/itunes:image/@href'));
     },
 
     'filter RSS podcast feed by description' => function (): void {
-        [$content] = Feed::filter(PODCAST_RSS, Feed::compilePattern('Crabs', true), null, ['description']);
-        assertSame(['Episode 2: Rust'], xpathValues($content, '//item/title'));
+        $response = podcastClient()->get('/filter-rss', [
+            'url' => 'https://example.com/feed.xml',
+            'filter' => 'Crabs',
+            'fields' => 'description',
+            'case_sensitive' => 'true',
+        ]);
+        assertSame(['Episode 2: Rust'], entryTitles($response->body));
+        // Without a link or enclosure there is no URL.
+        assertSame([], xpathValues($response->body, '//item/link | //item/guid | //item/enclosure'));
+        assertSame(['Mon, 02 Feb 2026 10:00:00 +0100'], xpathValues($response->body, '//item/pubDate'));
     },
 
     'self link points to the filtered feed' => function (): void {
-        [$content] = Feed::filter(PODCAST_RSS, null, null, ['title'], 'https://rssman.example/filter-rss?url=x&filter=y');
-        assertSame(['https://rssman.example/filter-rss?url=x&filter=y'], xpathValues($content, '/rss/channel/atom:link[@rel="self"]/@href'));
-        [$content] = Feed::filter(PODCAST_RSS, null, null, ['title']);
-        assertSame(['https://example.com/feed.xml'], xpathValues($content, '/rss/channel/atom:link[@rel="self"]/@href'));
-
-        $client = feedClient();
-        $response = $client->get('/filter-rss', ['url' => FEED_URL, 'filter' => 'Wading']);
-        assertSame(
-            ['http://testserver/filter-rss?url=' . rawurlencode(FEED_URL) . '&filter=Wading'],
-            xpathValues($response->body, '/atom:feed/atom:link[@rel="self"]/@href'),
-        );
-        assertSame(
-            ['https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA'],
-            xpathValues($response->body, '/atom:feed/atom:link[@rel="alternate"]/@href'),
-        );
+        $response = feedClient()->get('/filter-rss', ['url' => FEED_URL, 'filter' => 'Wading']);
+        $selfUrl = 'http://testserver/filter-rss?url=' . rawurlencode(FEED_URL) . '&filter=Wading';
+        assertSame([$selfUrl], xpathValues($response->body, '/rss/channel/atom:link[@rel="self"]/@href'));
+        assertSame([$selfUrl], xpathValues($response->body, '/rss/channel/link'));
     },
 
     'output is converted to UTF-8' => function (): void {
         $latin1 = mb_convert_encoding(str_replace('UTF-8', 'ISO-8859-1', PODCAST_RSS), 'ISO-8859-1', 'UTF-8');
         $latin1 = str_replace('Episode 1: Python', "Episode 1: Python f\xFCr alle", $latin1);
-        [$content] = Feed::filter($latin1, Feed::compilePattern('für', false), null, ['title']);
-        assertContains('encoding="UTF-8"', $content);
-        assertSame(['Episode 1: Python für alle'], xpathValues($content, '//item/title'));
+        $client = new TestClient(static fn (string $url): string => $latin1);
+        $response = $client->get('/filter-rss', ['url' => 'https://example.com/feed.xml', 'filter' => 'für']);
+        assertSame(['Episode 1: Python für alle'], entryTitles($response->body));
+    },
+
+    'unparsable dates are left out' => function (): void {
+        $items = Feed::read(str_replace('Mon, 02 Feb 2026 10:00:00 +0100', 'someday', PODCAST_RSS))['items'];
+        assertSame([null, null], array_column($items, 'added'));
     },
 
     'external entities are not loaded' => function (): void {
         $xxe = '<?xml version="1.0"?><!DOCTYPE rss [<!ENTITY x SYSTEM "file:///etc/passwd">]>'
             . '<rss><channel><item><title>a &x;</title></item></channel></rss>';
-        [$content] = Feed::filter($xxe, null, null, ['title']);
-        assertTrue(!str_contains($content, 'root:'), 'file contents leaked');
+        $feed = Feed::read($xxe);
+        assertTrue(!str_contains(json_encode($feed), 'root:'), 'file contents leaked');
     },
 ];
 

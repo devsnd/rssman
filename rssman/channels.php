@@ -14,27 +14,6 @@ final class Channels
 {
     /** Channel names are used as file names, so only allow a safe character set. */
     public const NAME_PATTERN = '^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$';
-    public const ITUNES_NS = 'http://www.itunes.com/dtds/podcast-1.0.dtd';
-    public const ATOM_NS = 'http://www.w3.org/2005/Atom';
-
-    /** File extension => enclosure media type. */
-    private const MEDIA_TYPES = [
-        'mp3' => 'audio/mpeg',
-        'm4a' => 'audio/mp4',
-        'm4b' => 'audio/mp4',
-        'aac' => 'audio/aac',
-        'ogg' => 'audio/ogg',
-        'oga' => 'audio/ogg',
-        'opus' => 'audio/opus',
-        'flac' => 'audio/flac',
-        'wav' => 'audio/x-wav',
-        'mp4' => 'video/mp4',
-        'm4v' => 'video/mp4',
-        'webm' => 'video/webm',
-        'mov' => 'video/quicktime',
-        'mkv' => 'video/x-matroska',
-        'avi' => 'video/x-msvideo',
-    ];
 
     private readonly \Closure $download;
 
@@ -215,7 +194,8 @@ final class Channels
 
     public function rss(string $name, string $selfUrl): string
     {
-        return self::buildRss($name, $this->read($name), $selfUrl);
+        // Items are stored oldest first, feeds list the newest first.
+        return Feed::buildRss($name, "RSSman channel $name", '', array_reverse($this->read($name)), $selfUrl);
     }
 
     private function path(string $name): string
@@ -418,73 +398,5 @@ final class Channels
             $formatted .= '.' . $dateTime->format('u');
         }
         return $formatted . ($dateTime->getOffset() === 0 ? 'Z' : $dateTime->format('P'));
-    }
-
-    private static function mediaType(string $url): string
-    {
-        $path = (string) parse_url($url, PHP_URL_PATH);
-        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-        return self::MEDIA_TYPES[$extension] ?? 'application/octet-stream';
-    }
-
-    private static function buildRss(string $name, array $items, string $selfUrl): string
-    {
-        $document = new \DOMDocument('1.0', 'utf-8');
-        $rss = $document->createElement('rss');
-        $document->appendChild($rss);
-        $rss->setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns:atom', self::ATOM_NS);
-        $rss->setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns:itunes', self::ITUNES_NS);
-        $rss->setAttribute('version', '2.0');
-
-        $channel = self::addElement($rss, 'channel');
-        self::addElement($channel, 'title', $name);
-        self::addElement($channel, 'link', $selfUrl);
-        self::addElement($channel, 'description', "RSSman channel $name");
-        self::addElement($channel, 'atom:link', null, ['href' => $selfUrl, 'rel' => 'self', 'type' => 'application/rss+xml'], self::ATOM_NS);
-
-        $newestFirst = array_reverse($items);
-        foreach ($newestFirst as $item) {
-            if ($item['image'] !== '') {
-                self::addElement($channel, 'itunes:image', null, ['href' => $item['image']], self::ITUNES_NS);
-                break;
-            }
-        }
-
-        foreach ($newestFirst as $item) {
-            $element = self::addElement($channel, 'item');
-            self::addElement($element, 'title', $item['title']);
-            self::addElement($element, 'link', $item['url']);
-            if ($item['description'] !== '') {
-                self::addElement($element, 'description', $item['description']);
-            }
-            self::addElement($element, 'guid', $item['url'], ['isPermaLink' => 'false']);
-            if ($item['added'] !== null) {
-                $added = new \DateTimeImmutable($item['added']);
-                self::addElement($element, 'pubDate', $added->format(DATE_RFC2822));
-            }
-            // The file size is unknown without downloading it; 0 is accepted by podcast apps.
-            self::addElement($element, 'enclosure', null, ['url' => $item['url'], 'type' => self::mediaType($item['url']), 'length' => '0']);
-            if ($item['image'] !== '') {
-                self::addElement($element, 'itunes:image', null, ['href' => $item['image']], self::ITUNES_NS);
-            }
-        }
-
-        return $document->saveXML();
-    }
-
-    /** @param array<string, string> $attributes */
-    private static function addElement(\DOMElement $parent, string $name, ?string $text = null, array $attributes = [], ?string $namespace = null): \DOMElement
-    {
-        $document = $parent->ownerDocument;
-        $element = $namespace === null ? $document->createElement($name) : $document->createElementNS($namespace, $name);
-        $parent->appendChild($element);
-        if ($text !== null) {
-            // A text node, so "&" and "<" are escaped (createElement's value argument doesn't).
-            $element->appendChild($document->createTextNode($text));
-        }
-        foreach ($attributes as $attribute => $value) {
-            $element->setAttribute($attribute, $value);
-        }
-        return $element;
     }
 }

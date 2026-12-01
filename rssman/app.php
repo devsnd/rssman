@@ -148,7 +148,7 @@ final class App
         $fields = [];
         foreach ($params as [$name, $value]) {
             if ($name === 'fields') {
-                if (!array_key_exists($value, Feed::FIELD_TAGS)) {
+                if (!in_array($value, Feed::FIELDS, true)) {
                     $errors[] = fieldError('literal_error', ['query', 'fields', count($fields)], "Input should be 'title' or 'description'");
                 }
                 $fields[] = $value;
@@ -171,7 +171,9 @@ final class App
     }
 
     /**
-     * @param list<string> $fields keys of Feed::FIELD_TAGS
+     * The filtered episodes are served as RSS 2.0, built like channel feeds.
+     *
+     * @param list<string> $fields see Feed::FIELDS
      * @param string $selfUrl URL of this response, for the feed's self link
      */
     private function filteredFeed(string $url, ?string $filter, ?string $exclude, array $fields, bool $caseSensitive, string $selfUrl): Response
@@ -195,8 +197,8 @@ final class App
         }
 
         try {
-            $data = ($this->download)($url);
-            [$content, $mediaType] = Feed::filter($data, $compiled['filter'], $compiled['exclude'], $fields, $selfUrl);
+            $feed = Feed::read(($this->download)($url));
+            $items = Feed::filterItems($feed['items'], $compiled['filter'], $compiled['exclude'], $fields);
         } catch (InvalidUrlError $error) {
             throw new HttpError(400, $error->getMessage());
         } catch (RegexError $error) {
@@ -205,7 +207,8 @@ final class App
             throw new HttpError(502, $error->getMessage());
         }
 
-        return new Response(200, $content, ['Content-Type' => "$mediaType; charset=utf-8"]);
+        $content = Feed::buildRss($feed['title'], $feed['description'], $feed['image'], $items, $selfUrl);
+        return new Response(200, $content, ['Content-Type' => 'application/rss+xml; charset=utf-8']);
     }
 
     private static function allow(string $method, string ...$allowed): void

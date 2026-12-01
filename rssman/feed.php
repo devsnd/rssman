@@ -323,14 +323,127 @@ final class Feed
         return $children;
     }
 
-    /** Remove the element and the whitespace after it, so no blank lines pile up. */
-    private static function remove(\DOMElement $element): void
+    /** First non-empty text of a descendant with one of the local names, by preference. */
+    private static function firstText(\DOMElement $episode, array $localNames): string
     {
-        $next = $element->nextSibling;
-        if ($next instanceof \DOMText && trim($next->data) === '') {
-            $next->parentNode->removeChild($next);
+        foreach ($localNames as $localName) {
+            foreach ($episode->getElementsByTagName('*') as $element) {
+                if ($element->localName === $localName && ($text = trim($element->textContent)) !== '') {
+                    return $text;
+                }
+            }
         }
-        $element->parentNode->removeChild($element);
+        return '';
+    }
+
+    /** Text of the first direct child with one of the local names. */
+    private static function childText(\DOMElement $parent, array $localNames): string
+    {
+        foreach (self::childElements($parent) as $child) {
+            if (in_array($child->localName, $localNames, true)) {
+                return trim($child->textContent);
+            }
+        }
+        return '';
+    }
+
+    /** The media file (enclosure) if there is one, otherwise the episode's web page. */
+    private static function episodeUrl(\DOMElement $episode): string
+    {
+        $enclosures = [];
+        $links = [];
+        foreach (self::childElements($episode) as $child) {
+            if ($child->localName === 'enclosure') {
+                $enclosures[] = $child->getAttribute('url'); // RSS
+            } elseif ($child->localName === 'link' && $child->hasAttribute('href')) {
+                $rel = $child->getAttribute('rel'); // Atom; no rel means "alternate"
+                if ($rel === 'enclosure') {
+                    $enclosures[] = $child->getAttribute('href');
+                } elseif ($rel === '' || $rel === 'alternate') {
+                    $links[] = $child->getAttribute('href');
+                }
+            } elseif ($child->localName === 'link') {
+                $links[] = $child->textContent; // RSS
+            }
+        }
+        return self::firstHttpUrl([...$enclosures, ...$links]);
+    }
+
+    /** media:thumbnail (YouTube) or itunes:image. */
+    private static function episodeImage(\DOMElement $episode): string
+    {
+        $urls = [];
+        foreach ($episode->getElementsByTagName('*') as $element) {
+            if ($element->localName === 'thumbnail') {
+                $urls[] = $element->getAttribute('url');
+            } elseif ($element->localName === 'image') {
+                $urls[] = $element->getAttribute('href');
+            }
+        }
+        return self::firstHttpUrl($urls);
+    }
+
+    /** itunes:image, RSS <image><url> or Atom <logo>/<icon>. */
+    private static function feedImage(\DOMElement $info): string
+    {
+        $urls = [];
+        foreach (self::childElements($info) as $child) {
+            if ($child->localName === 'image') {
+                $urls[] = $child->hasAttribute('href') ? $child->getAttribute('href') : self::childText($child, ['url']);
+            } elseif (in_array($child->localName, ['logo', 'icon'], true)) {
+                $urls[] = $child->textContent;
+            }
+        }
+        return self::firstHttpUrl($urls);
+    }
+
+    /** @return ?string ISO 8601, null if missing or unparsable */
+    private static function episodeDate(\DOMElement $episode): ?string
+    {
+        $text = self::firstText($episode, self::DATE_TAGS);
+        if ($text === '') {
+            return null;
+        }
+        try {
+            return (new \DateTimeImmutable($text))->format(DATE_ATOM);
+        } catch (\Exception) {
+            return null;
+        }
+    }
+
+    /** @param list<string> $urls */
+    private static function firstHttpUrl(array $urls): string
+    {
+        foreach ($urls as $url) {
+            $url = trim($url);
+            if (isHttpUrl($url)) {
+                return $url;
+            }
+        }
+        return '';
+    }
+
+    private static function enclosureType(string $url): string
+    {
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        return self::ENCLOSURE_TYPES[$extension] ?? 'application/octet-stream';
+    }
+
+    /** @param array<string, string> $attributes */
+    private static function addElement(\DOMElement $parent, string $name, ?string $text = null, array $attributes = [], ?string $namespace = null): \DOMElement
+    {
+        $document = $parent->ownerDocument;
+        $element = $namespace === null ? $document->createElement($name) : $document->createElementNS($namespace, $name);
+        $parent->appendChild($element);
+        if ($text !== null) {
+            // A text node, so "&" and "<" are escaped (createElement's value argument doesn't).
+            $element->appendChild($document->createTextNode($text));
+        }
+        foreach ($attributes as $attribute => $value) {
+            $element->setAttribute($attribute, $value);
+        }
+        return $element;
     }
 }
-__REMOVE_MARKER__
+

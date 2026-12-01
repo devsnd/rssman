@@ -179,5 +179,5 @@ function xpathValues(string $content, string $query): array
 /** @return list<string> */
 function entryTitles(string $content): array
 {
-    return xpathValues($content, '/atom:feed/atom:entry/atom:title');
+    return xpathValues($content, '/rss/channel/item/title');
 }
