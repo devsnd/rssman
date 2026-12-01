@@ -1,0 +1,5 @@
+# For hosts whose document root is the project root (e.g. public_html on shared hosting):
+# route every request to the front controller, so rssman/ (code) and channels/ (data)
+# are never served directly. public/.htaccess takes over for requests inside public/.
+RewriteEngine On
+RewriteRule ^ public/index.php [QSA,L]

@@ -1,0 +1,11 @@
+# Channel data (runtime data, incl. .lock and *.json.tmp files)
+/channels/
+
+# Local deploy script
+/deploy.sh
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

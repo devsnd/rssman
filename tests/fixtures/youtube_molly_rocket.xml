@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCaTznQhurW5AaiYPbhEA-KA"/>
+ <id>yt:channel:aTznQhurW5AaiYPbhEA-KA</id>
+ <yt:channelId>aTznQhurW5AaiYPbhEA-KA</yt:channelId>
+ <title>Molly Rocket</title>
+ <link rel="alternate" href="https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA"/>
+ <author>
+  <name>Molly Rocket</name>
+  <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+ </author>
+ <published>2014-11-04T08:59:31+00:00</published>
+ <entry>
+  <id>yt:video:-vD1NisQxyY</id>
+  <yt:videoId>-vD1NisQxyY</yt:videoId>
+  <yt:channelId>UCaTznQhurW5AaiYPbhEA-KA</yt:channelId>
+  <title>A Note About Notebooks</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=-vD1NisQxyY"/>
+  <author>
+   <name>Molly Rocket</name>
+   <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+  </author>
+  <published>2026-11-12T04:57:52+00:00</published>
+  <updated>2026-11-18T21:59:25+00:00</updated>
+  <media:group>
+   <media:title>A Note About Notebooks</media:title>
+   <media:content url="https://www.youtube.com/v/-vD1NisQxyY?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i2.ytimg.com/vi/-vD1NisQxyY/hqdefault.jpg" width="480" height="360"/>
+   <media:description>If you'd like to help find a US distributor for Kozo, please contact:
+
+Fredrik Wendt (fwe@bntscandinavia.com)
+b.n.t Scandinavia | Sales Director</media:description>
+   <media:community>
+    <media:starRating count="5121" average="5.00" min="1" max="5"/>
+    <media:statistics views="287649"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:aQvSG8paVjM</id>
+  <yt:videoId>aQvSG8paVjM</yt:videoId>
+  <yt:channelId>UCaTznQhurW5AaiYPbhEA-KA</yt:channelId>
+  <title>What's in a Token? [Wading Through AI - Episode 11]</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=aQvSG8paVjM"/>
+  <author>
+   <name>Molly Rocket</name>
+   <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+  </author>
+  <published>2026-10-27T16:27:35+00:00</published>
+  <updated>2026-11-01T05:19:33+00:00</updated>
+  <media:group>
+   <media:title>What's in a Token? [Wading Through AI - Episode 11]</media:title>
+   <media:content url="https://www.youtube.com/v/aQvSG8paVjM?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i2.ytimg.com/vi/aQvSG8paVjM/hqdefault.jpg" width="480" height="360"/>
+   <media:description>https://www.computerenhance.com/p/whats-in-a-token
+
+Is “glorified autocomplete” a good description of what LLMs do, or are there substantial qualitative differences under the hood?
+
+Demetri Spanos: https://demetrispanos.com
+Casey Muratori: https://computerenhance.com
+
+All artwork for the series was hand-drawn by Anna Rettberg (https://x.com/aerettberg) without generative AI.</media:description>
+   <media:community>
+    <media:starRating count="1411" average="5.00" min="1" max="5"/>
+    <media:statistics views="91090"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:OsIXDaA98xA</id>
+  <yt:videoId>OsIXDaA98xA</yt:videoId>
+  <yt:channelId>UCaTznQhurW5AaiYPbhEA-KA</yt:channelId>
+  <title>What Is AI Doing to Math? [Wading Through AI - Episode 10]</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=OsIXDaA98xA"/>
+  <author>
+   <name>Molly Rocket</name>
+   <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+  </author>
+  <published>2026-09-10T16:00:35+00:00</published>
+  <updated>2026-10-04T02:52:32+00:00</updated>
+  <media:group>
+   <media:title>What Is AI Doing to Math? [Wading Through AI - Episode 10]</media:title>
+   <media:content url="https://www.youtube.com/v/OsIXDaA98xA?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i4.ytimg.com/vi/OsIXDaA98xA/hqdefault.jpg" width="480" height="360"/>
+   <media:description>From https://www.computerenhance.com/p/what-is-ai-doing-to-math
+
+Over the course of 2026, AI has advanced from being a mathematician’s assistant to, in some cases, doing the majority of the work behind important new discoveries. What does this mean for formal mathematics as a discipline?
+
+In this episode of Wading Through AI, Demetri walks Casey through three recent high-profile results made possible by the use of AI, and discusses the potential impact of this new level of automation on the field going forward.
+
+Demetri Spanos: https://demetrispanos.com
+Casey Muratori: https://computerenhance.com
+
+All artwork for the series was hand-drawn by Anna Rettberg (https://x.com/aerettberg) without generative AI.</media:description>
+   <media:community>
+    <media:starRating count="1352" average="5.00" min="1" max="5"/>
+    <media:statistics views="107275"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:ONxwjqFjP3A</id>
+  <yt:videoId>ONxwjqFjP3A</yt:videoId>
+  <yt:channelId>UCaTznQhurW5AaiYPbhEA-KA</yt:channelId>
+  <title>High-performance Database Architecture - An Interview with Tyler Cloutier</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=ONxwjqFjP3A"/>
+  <author>
+   <name>Molly Rocket</name>
+   <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+  </author>
+  <published>2026-09-09T16:00:09+00:00</published>
+  <updated>2026-10-03T17:21:56+00:00</updated>
+  <media:group>
+   <media:title>High-performance Database Architecture - An Interview with Tyler Cloutier</media:title>
+   <media:content url="https://www.youtube.com/v/ONxwjqFjP3A?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i4.ytimg.com/vi/ONxwjqFjP3A/hqdefault.jpg" width="480" height="360"/>
+   <media:description>From https://computerenhance.com/spacetimedb
+
+The conventional wisdom holds that you wouldn’t use an ACID-style, traditional database for holding the runtime state of a real-time application. Certainly you could use one on the backend to hold persistent state, or to handle financial transactions, but you wouldn’t expect an ACID database to be employed as the primary way you’d do something like complete world state management for a videogame.
+
+But does that actually have to be the case, or is that an antiquated notion of what a database can do? I sat down with Tyler Cloutier from the SpacetimeDB team to talk about that specific question.</media:description>
+   <media:community>
+    <media:starRating count="1859" average="5.00" min="1" max="5"/>
+    <media:statistics views="142979"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:qEd9DTMXAOk</id>
+  <yt:videoId>qEd9DTMXAOk</yt:videoId>
+  <yt:channelId>UCaTznQhurW5AaiYPbhEA-KA</yt:channelId>
+  <title>Is AI a Good Research Assistant? [Wading Through AI - Episode 9]</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=qEd9DTMXAOk"/>
+  <author>
+   <name>Molly Rocket</name>
+   <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+  </author>
+  <published>2026-09-02T19:39:27+00:00</published>
+  <updated>2026-10-14T22:23:12+00:00</updated>
+  <media:group>
+   <media:title>Is AI a Good Research Assistant? [Wading Through AI - Episode 9]</media:title>
+   <media:content url="https://www.youtube.com/v/qEd9DTMXAOk?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i2.ytimg.com/vi/qEd9DTMXAOk/hqdefault.jpg" width="480" height="360"/>
+   <media:description>From https://www.computerenhance.com/p/is-ai-a-good-research-assistant
+
+Recently, I gave a talk called The Root of the Root of All Evil (https://computerenhance.com/theroot). Like The Big OOPs, it was a research-intensive talk, so Demetri and I decided it might be a good benchmark for how well the frontier models do on historical research.
+
+In this episode of Wading Through AI, Demetri runs the major models on a query designed to reproduce the top-level research necessary for my talk. We evaluate how well they did, and speculate on the usefulness of current AIs for this kind of research.
+
+(Demetri has provided a download of the research reports on his website. If you’d like to check them out yourself, you can download them here: http://demetrispanos.com/casey_TROTROAE_research_AI.zip)
+
+Demetri Spanos: https://demetrispanos.com
+Casey Muratori: https://computerenhance.com
+
+All artwork for the series was hand-drawn by Anna Rettberg (https://x.com/aerettberg) without generative AI.</media:description>
+   <media:community>
+    <media:starRating count="1151" average="5.00" min="1" max="5"/>
+    <media:statistics views="78997"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:48Rig6v-xYU</id>
+  <yt:videoId>48Rig6v-xYU</yt:videoId>
+  <yt:channelId>UCaTznQhurW5AaiYPbhEA-KA</yt:channelId>
+  <title>The Pit of Success - An Interview with Rico Mariani</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=48Rig6v-xYU"/>
+  <author>
+   <name>Molly Rocket</name>
+   <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+  </author>
+  <published>2026-08-19T17:22:53+00:00</published>
+  <updated>2026-10-03T13:49:14+00:00</updated>
+  <media:group>
+   <media:title>The Pit of Success - An Interview with Rico Mariani</media:title>
+   <media:content url="https://www.youtube.com/v/48Rig6v-xYU?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/48Rig6v-xYU/hqdefault.jpg" width="480" height="360"/>
+   <media:description>From https://www.computerenhance.com/p/pit-of-success
+
+How do you raise awareness of performance concerns inside an organization? At what stages of a project is a performance expert most useful? When did software development lose its emphasis on performance in the first place?
+
+In this interview with Rico Mariani, we talk about precisely these questions. He spent much of his career at Microsoft trying to fix performance problems, both directly and indirectly. While working on the C# CLR, he coined the term “pit of success” to express the need for platform developers to design APIs such that non-experts will create software that performs well by default.
+
+Rico walks me through this episode, and many more, in this hour-and-a-half interview.</media:description>
+   <media:community>
+    <media:starRating count="1078" average="5.00" min="1" max="5"/>
+    <media:statistics views="34306"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:loaKh75eXM8</id>
+  <yt:videoId>loaKh75eXM8</yt:videoId>
+  <yt:channelId>UCaTznQhurW5AaiYPbhEA-KA</yt:channelId>
+  <title>What New Jobs? [Wading Through AI - Episode 8]</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=loaKh75eXM8"/>
+  <author>
+   <name>Molly Rocket</name>
+   <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+  </author>
+  <published>2026-08-05T18:17:56+00:00</published>
+  <updated>2026-10-05T05:12:58+00:00</updated>
+  <media:group>
+   <media:title>What New Jobs? [Wading Through AI - Episode 8]</media:title>
+   <media:content url="https://www.youtube.com/v/loaKh75eXM8?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/loaKh75eXM8/hqdefault.jpg" width="480" height="360"/>
+   <media:description>From https://www.computerenhance.com/p/what-new-jobs
+
+Appeals to prior technological revolutions are often used to assuage fears that AI will lead to widespread unemployment. Yes, you may lose your job because of AI, but eventually you'll get a different job in a new field created by the resulting technological progress - or so the argument goes.
+
+In this episode of Wading Through AI, Demetri and Casey discuss whether this argument holds water, or if it's just wishful thinking unjustified by direct historical analogy.
+
+Demetri Spanos: https://demetrispanos.com
+Casey Muratori: https://computerenhance.com
+
+All artwork for the series was hand-drawn by Anna Rettberg (https://x.com/aerettberg) without generative AI.</media:description>
+   <media:community>
+    <media:starRating count="1451" average="5.00" min="1" max="5"/>
+    <media:statistics views="61796"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:bgWq678Oed4</id>
+  <yt:videoId>bgWq678Oed4</yt:videoId>
+  <yt:channelId>UCaTznQhurW5AaiYPbhEA-KA</yt:channelId>
+  <title>Why AI Companies Need Scale [Wading Through AI - Episode 7]</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=bgWq678Oed4"/>
+  <author>
+   <name>Molly Rocket</name>
+   <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+  </author>
+  <published>2026-07-02T17:34:25+00:00</published>
+  <updated>2026-10-12T11:27:44+00:00</updated>
+  <media:group>
+   <media:title>Why AI Companies Need Scale [Wading Through AI - Episode 7]</media:title>
+   <media:content url="https://www.youtube.com/v/bgWq678Oed4?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i3.ytimg.com/vi/bgWq678Oed4/hqdefault.jpg" width="480" height="360"/>
+   <media:description>From https://www.computerenhance.com/p/why-ai-companies-need-scale
+
+Demetri lays out the factors driving the seemingly relentless need for AI companies to scale up.
+
+Demetri Spanos: https://demetrispanos.com
+Casey Muratori: https://computerenhance.com
+
+All artwork for the series was hand-drawn by Anna Rettberg (https://x.com/aerettberg) without generative AI.</media:description>
+   <media:community>
+    <media:starRating count="1415" average="5.00" min="1" max="5"/>
+    <media:statistics views="38834"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:GZqB4D_Do38</id>
+  <yt:videoId>GZqB4D_Do38</yt:videoId>
+  <yt:channelId>UCaTznQhurW5AaiYPbhEA-KA</yt:channelId>
+  <title>Let’s Decode the Mystery Bytes!</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=GZqB4D_Do38"/>
+  <author>
+   <name>Molly Rocket</name>
+   <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+  </author>
+  <published>2026-06-22T16:00:06+00:00</published>
+  <updated>2026-10-11T02:58:11+00:00</updated>
+  <media:group>
+   <media:title>Let’s Decode the Mystery Bytes!</media:title>
+   <media:content url="https://www.youtube.com/v/GZqB4D_Do38?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i4.ytimg.com/vi/GZqB4D_Do38/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Previous video: https://www.computerenhance.com/p/lets-answer-rays-question</media:description>
+   <media:community>
+    <media:starRating count="1343" average="5.00" min="1" max="5"/>
+    <media:statistics views="38381"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:gR2T1uxHG7o</id>
+  <yt:videoId>gR2T1uxHG7o</yt:videoId>
+  <yt:channelId>UCaTznQhurW5AaiYPbhEA-KA</yt:channelId>
+  <title>Will AI End the Open Internet? [Wading Through AI - Episode 6]</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=gR2T1uxHG7o"/>
+  <author>
+   <name>Molly Rocket</name>
+   <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+  </author>
+  <published>2026-06-16T16:00:29+00:00</published>
+  <updated>2026-10-05T06:35:40+00:00</updated>
+  <media:group>
+   <media:title>Will AI End the Open Internet? [Wading Through AI - Episode 6]</media:title>
+   <media:content url="https://www.youtube.com/v/gR2T1uxHG7o?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i4.ytimg.com/vi/gR2T1uxHG7o/hqdefault.jpg" width="480" height="360"/>
+   <media:description>From https://www.computerenhance.com/p/will-ai-end-the-open-internet
+
+In this episode of Wading Through AI, Demetri and Casey discuss the recent trend of open projects becoming closed due to the threat of AI, and the extent to which AI will encourage people to keep the details of their work secret.
+
+Demetri Spanos: https://demetrispanos.com
+Casey Muratori: https://computerenhance.com
+
+All artwork for the series was hand-drawn by Anna Rettberg (https://x.com/aerettberg) without generative AI.</media:description>
+   <media:community>
+    <media:starRating count="1416" average="5.00" min="1" max="5"/>
+    <media:statistics views="41016"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:SL4MzRbNdmk</id>
+  <yt:videoId>SL4MzRbNdmk</yt:videoId>
+  <yt:channelId>UCaTznQhurW5AaiYPbhEA-KA</yt:channelId>
+  <title>Intuitive Random Selection (with Marc LeBlanc)</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=SL4MzRbNdmk"/>
+  <author>
+   <name>Molly Rocket</name>
+   <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+  </author>
+  <published>2026-06-09T17:01:11+00:00</published>
+  <updated>2026-11-21T02:06:41+00:00</updated>
+  <media:group>
+   <media:title>Intuitive Random Selection (with Marc LeBlanc)</media:title>
+   <media:content url="https://www.youtube.com/v/SL4MzRbNdmk?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i4.ytimg.com/vi/SL4MzRbNdmk/hqdefault.jpg" width="480" height="360"/>
+   <media:description>A walkthrough of random-choice algorithms from worst to best, culminating in a more intuitive final version than the one typically used in game development.
+
+Accompanying article: https://computerenhance.com
+Mahk's YouTube: https://www.youtube.com/@algorithmancyTube
+Mahk's Twitch: https://www.twitch.tv/algorithmancy/videos
+Mahk's game design website: https://8kindsoffun.com</media:description>
+   <media:community>
+    <media:starRating count="1001" average="5.00" min="1" max="5"/>
+    <media:statistics views="22590"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:4fxo6zuhP1c</id>
+  <yt:videoId>4fxo6zuhP1c</yt:videoId>
+  <yt:channelId>UCaTznQhurW5AaiYPbhEA-KA</yt:channelId>
+  <title>Will AI Make Me Worse? [Wading Through AI - Episode 5]</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=4fxo6zuhP1c"/>
+  <author>
+   <name>Molly Rocket</name>
+   <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+  </author>
+  <published>2026-06-04T16:00:29+00:00</published>
+  <updated>2026-10-04T08:55:25+00:00</updated>
+  <media:group>
+   <media:title>Will AI Make Me Worse? [Wading Through AI - Episode 5]</media:title>
+   <media:content url="https://www.youtube.com/v/4fxo6zuhP1c?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/4fxo6zuhP1c/hqdefault.jpg" width="480" height="360"/>
+   <media:description>From https://www.computerenhance.com/p/will-ai-make-me-worse
+
+In the fifth episode of Wading Through AI, Demetri and Casey discuss the concerns people have about relying on artificial intelligence.
+
+Demetri Spanos: https://demetrispanos.com
+Casey Muratori: https://computerenhance.com
+
+All artwork for the series was hand-drawn by Anna Rettberg (https://x.com/aerettberg) without generative AI.</media:description>
+   <media:community>
+    <media:starRating count="1977" average="5.00" min="1" max="5"/>
+    <media:statistics views="72722"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:73Do0OScoOU</id>
+  <yt:videoId>73Do0OScoOU</yt:videoId>
+  <yt:channelId>UCaTznQhurW5AaiYPbhEA-KA</yt:channelId>
+  <title>The First Entity Component System - An Interview with Marc LeBlanc</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=73Do0OScoOU"/>
+  <author>
+   <name>Molly Rocket</name>
+   <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+  </author>
+  <published>2026-06-01T16:00:38+00:00</published>
+  <updated>2026-10-12T13:35:58+00:00</updated>
+  <media:group>
+   <media:title>The First Entity Component System - An Interview with Marc LeBlanc</media:title>
+   <media:content url="https://www.youtube.com/v/73Do0OScoOU?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i4.ytimg.com/vi/73Do0OScoOU/hqdefault.jpg" width="480" height="360"/>
+   <media:description>An interview with Marc LeBlanc on the pioneering entity system work done at Looking Glass for Thief: The Dark Project.
+
+Accompanying article: https://computerenhance.com
+Mahk's YouTube: https://www.youtube.com/@algorithmancyTube
+Mahk's Twitch: https://www.twitch.tv/algorithmancy/videos
+Mahk's game design website: https://8kindsoffun.com</media:description>
+   <media:community>
+    <media:starRating count="2299" average="5.00" min="1" max="5"/>
+    <media:statistics views="84114"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:tlQ7EoJDTQY</id>
+  <yt:videoId>tlQ7EoJDTQY</yt:videoId>
+  <yt:channelId>UCaTznQhurW5AaiYPbhEA-KA</yt:channelId>
+  <title>&quot;But it happened.&quot;</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=tlQ7EoJDTQY"/>
+  <author>
+   <name>Molly Rocket</name>
+   <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+  </author>
+  <published>2026-05-29T16:00:16+00:00</published>
+  <updated>2026-10-25T19:28:29+00:00</updated>
+  <media:group>
+   <media:title>&quot;But it happened.&quot;</media:title>
+   <media:content url="https://www.youtube.com/v/tlQ7EoJDTQY?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/tlQ7EoJDTQY/hqdefault.jpg" width="480" height="360"/>
+   <media:description>The entirety of Eric Schmidt's commencement speech can be viewed as part of the University of Arizona's graduation ceremony coverage here: https://www.youtube.com/watch?v=b1eM3jv0vWY&amp;t=7932s</media:description>
+   <media:community>
+    <media:starRating count="24799" average="5.00" min="1" max="5"/>
+    <media:statistics views="375532"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:zRLnZhhJqpg</id>
+  <yt:videoId>zRLnZhhJqpg</yt:videoId>
+  <yt:channelId>UCaTznQhurW5AaiYPbhEA-KA</yt:channelId>
+  <title>Let's Answer Ray's Question!</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=zRLnZhhJqpg"/>
+  <author>
+   <name>Molly Rocket</name>
+   <uri>https://www.youtube.com/channel/UCaTznQhurW5AaiYPbhEA-KA</uri>
+  </author>
+  <published>2026-05-04T18:04:44+00:00</published>
+  <updated>2026-10-04T22:22:01+00:00</updated>
+  <media:group>
+   <media:title>Let's Answer Ray's Question!</media:title>
+   <media:content url="https://www.youtube.com/v/zRLnZhhJqpg?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i3.ytimg.com/vi/zRLnZhhJqpg/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Recently, Ramon Santamaria asked why the 32-bit and 64-bit MSVC builds of a small C program demonstrated different string-handling behaviors. In this video, I walk through the behavior of both builds, and show how the divergence all comes from one small difference in library behavior.
+
+From https://www.computerenhance.com/p/lets-answer-rays-question
+
+Ray's Original X Post: https://x.com/raysan5/status/2049451452997742657
+Raylib: https://www.raylib.com/</media:description>
+   <media:community>
+    <media:starRating count="4282" average="5.00" min="1" max="5"/>
+    <media:statistics views="92434"/>
+   </media:community>
+  </media:group>
+ </entry>
+</feed>

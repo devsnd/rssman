@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RSSman</title>
+        <script
+            src="https://cdn.jsdelivr.net/npm/vue@3.5.46/dist/vue.global.prod.js"
+            integrity="sha384-yecw277Z8jRxFMq9QvJlrTKbJ6Mcsm0nsMCf2mi3CfQq3a/i6NGzlaiHHcp7RDir"
+            crossorigin="anonymous"></script>
+        <style>
+      :root {
+        --accent: #d9480f;
+        --border: #d0d4d9;
+        --muted: #6c757d;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        color: #212529;
+        background: #f6f7f9;
+      }
+      body {
+        margin: 0;
+      }
+      header {
+        background: var(--accent);
+        color: white;
+        padding: 0.8rem 1.5rem;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 1.5rem;
+      }
+      main {
+        max-width: 960px;
+        margin: 1.5rem auto;
+        padding: 0 1rem;
+        display: grid;
+        gap: 1.5rem;
+      }
+      section {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 1.2rem 1.5rem;
+      }
+      h2 {
+        margin-top: 0;
+        font-size: 1.15rem;
+      }
+      h3 {
+        font-size: 1rem;
+      }
+      .field {
+        display: block;
+        margin-bottom: 0.9rem;
+        font-weight: 600;
+      }
+      .field small {
+        font-weight: normal;
+        color: var(--muted);
+      }
+      input[type="url"],
+      input[type="text"],
+      textarea {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        margin-top: 0.3rem;
+        padding: 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        font: inherit;
+        font-weight: normal;
+      }
+      .row {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .row > .field {
+        flex: 1 1 250px;
+      }
+      fieldset {
+        border: none;
+        padding: 0;
+        margin: 0 0 1rem;
+      }
+      fieldset label {
+        margin-right: 1.2rem;
+      }
+      legend {
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+      }
+      button {
+        padding: 0.5rem 1.1rem;
+        border: none;
+        border-radius: 4px;
+        background: var(--accent);
+        color: white;
+        font: inherit;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: #495057;
+      }
+      button.danger {
+        background: #b02a37;
+      }
+      button.small {
+        padding: 0.25rem 0.7rem;
+        font-size: 0.85rem;
+      }
+      button.link {
+        background: none;
+        color: var(--accent);
+        padding: 0;
+        text-decoration: underline;
+      }
+      nav.tabs {
+        display: flex;
+        gap: 0.5rem;
+      }
+      nav.tabs button {
+        background: white;
+        color: #495057;
+        border: 1px solid var(--border);
+      }
+      nav.tabs button.active {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .result-url {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.3rem;
+      }
+      .result-url input {
+        margin-top: 0;
+        font-family: ui-monospace, monospace;
+        font-size: 0.85rem;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .stale {
+        color: #9c6500;
+        font-size: 0.9rem;
+      }
+      .error {
+        background: #fff0f0;
+        border: 1px solid #f1aeb5;
+        color: #842029;
+        border-radius: 4px;
+        padding: 0.6rem 0.8rem;
+        white-space: pre-wrap;
+      }
+      ul.episodes {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      ul.episodes li {
+        padding: 0.6rem 0;
+        border-top: 1px solid var(--border);
+      }
+      ul.episodes .date {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+      .section-header h2 {
+        margin: 0;
+      }
+      .inline-form input {
+        flex: 1 1 200px;
+        margin-top: 0;
+      }
+      ul.channel-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 1rem;
+      }
+      ul.channel-list li {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0.6rem;
+        border-top: 1px solid var(--border);
+      }
+      ul.channel-list li.selected {
+        background: #fff4e6;
+      }
+      ul.episodes li.item {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+      }
+      li.item img {
+        width: 96px;
+        height: 54px;
+        object-fit: cover;
+        border-radius: 4px;
+      }
+      .item-body {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .description {
+        margin: 0.3rem 0 0;
+        white-space: pre-wrap;
+        font-size: 0.9rem;
+      }
+      dialog.confirm {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 1.2rem 1.5rem;
+        max-width: 420px;
+      }
+      dialog.confirm::backdrop {
+        background: rgba(0, 0, 0, 0.4);
+      }
+      .actions {
+        justify-content: flex-end;
+      }
+      a {
+        color: var(--accent);
+      }
+      [v-cloak] {
+        display: none;
+      }
+    </style>
+    </head>
+    <body>
+        <header><h1>RSSman</h1></header>
+
+        <main id="app" v-cloak>
+            <nav class="tabs">
+                <button type="button" :class="{ active: view === 'filter' }"
+                    @click="view = 'filter'">
+                    Filter feed
+                </button>
+                <button type="button" :class="{ active: view === 'channels' }"
+                    @click="view = 'channels'">
+                    Channels
+                </button>
+            </nav>
+
+            <template v-if="view === 'filter'">
+                <section>
+                    <h2>Feed and filters</h2>
+                    <form @submit.prevent="fetchPreview">
+                        <label class="field">
+                            Feed URL <small>(or YouTube channel ID)</small>
+                            <input
+                                v-model.trim="url"
+                                type="text"
+                                required
+                                placeholder="https://example.com/podcast.xml or UCaTznQhurW5AaiYPbhEA-KA" />
+                        </label>
+                        <div class="row">
+                            <label class="field">
+                                Filter <small>(regular expression, keep matching
+                                    episodes)</small>
+                                <input v-model="include" type="text"
+                                    placeholder="e.g. Wading Through AI" />
+                            </label>
+                            <label class="field">
+                                Exclude <small>(regular expression, drop
+                                    matching episodes)</small>
+                                <input v-model="exclude" type="text"
+                                    placeholder="e.g. Trailer|Bonus" />
+                            </label>
+                        </div>
+                        <fieldset>
+                            <legend>Match against</legend>
+                            <label><input v-model="fields" type="checkbox"
+                                    value="title" /> Title</label>
+                            <label><input v-model="fields" type="checkbox"
+                                    value="description" /> Description</label>
+                            <label><input v-model="caseSensitive"
+                                    type="checkbox" /> Case-sensitive</label>
+                        </fieldset>
+                        <div class="row">
+                            <button type="submit"
+                                :disabled="!canFetch || loading">
+                                {{ loading ? "Fetching…" : "Fetch preview" }}
+                            </button>
+                            <span v-if="fields.length === 0"
+                                class="stale">Select at least one field.</span>
+                            <span v-else-if="isStale" class="stale">
+                                Settings changed since the last preview. Click
+                                “Fetch preview” to refresh.
+                            </span>
+                        </div>
+                    </form>
+                </section>
+
+                <section v-if="url">
+                    <h2>Filtered feed URL</h2>
+                    <p class="hint">Add this URL to your podcast app.</p>
+                    <div class="result-url">
+                        <input ref="urlInput" :value="filteredUrl" type="text"
+                            readonly @focus="$event.target.select()" />
+                        <button type="button" class="secondary"
+                            @click="copy(filteredUrl, 'filter', 'urlInput')">
+                            {{ copiedKey === "filter" ? "Copied" : "Copy" }}
+                        </button>
+                    </div>
+                </section>
+
+                <section v-if="error || preview">
+                    <h2>Preview</h2>
+                    <div v-if="error" class="error">{{ error }}</div>
+                    <template v-else>
+                        <p>
+                            <strong>{{ preview.title || "Untitled feed"
+                                }}</strong>
+                            <span class="hint"> · {{ preview.episodes.length }}
+                                matching episode(s)</span>
+                        </p>
+                        <ul class="episodes">
+                            <li v-for="(episode, index) in preview.episodes"
+                                :key="index">
+                                <a v-if="episode.link" :href="episode.link"
+                                    target="_blank" rel="noopener noreferrer">
+                                    {{ episode.title || "Untitled episode" }}
+                                </a>
+                                <span v-else>{{ episode.title ||
+                                    "Untitled episode" }}</span>
+                                <div v-if="episode.date" class="date">{{
+                                    episode.date }}</div>
+                            </li>
+                        </ul>
+                    </template>
+                </section>
+            </template>
+
+            <template v-else>
+                <div v-if="channelError" class="error">{{ channelError }}</div>
+
+                <section>
+                    <h2>Channels</h2>
+                    <p v-if="channelList.length === 0" class="hint">No channels
+                        yet. Create one below.</p>
+                    <ul v-else class="channel-list">
+                        <li
+                            v-for="channel in channelList"
+                            :key="channel.name"
+                            :class="{ selected: selectedChannel?.name === channel.name }">
+                            <button type="button" class="link"
+                                @click="selectChannel(channel.name)">
+                                {{ channel.name }}
+                            </button>
+                            <span class="hint">{{ channel.item_count }}
+                                item(s)</span>
+                        </li>
+                    </ul>
+                    <form class="row inline-form"
+                        @submit.prevent="createChannel">
+                        <input
+                            v-model.trim="newChannelName"
+                            type="text"
+                            required
+                            :pattern="namePattern"
+                            :title="nameHint"
+                            placeholder="new-channel-name" />
+                        <button type="submit" :disabled="busy">Create
+                            channel</button>
+                    </form>
+                </section>
+
+                <section v-if="selectedChannel">
+                    <div class="section-header">
+                        <form v-if="renaming" class="row inline-form"
+                            @submit.prevent="renameChannel">
+                            <input
+                                ref="renameInput"
+                                v-model.trim="renameValue"
+                                type="text"
+                                required
+                                :pattern="namePattern"
+                                :title="nameHint" />
+                            <button type="submit" :disabled="busy">Save</button>
+                            <button type="button" class="secondary"
+                                @click="renaming = false">Cancel</button>
+                        </form>
+                        <template v-else>
+                            <h2>Channel “{{ selectedChannel.name }}”</h2>
+                            <div class="row">
+                                <button type="button" class="secondary"
+                                    @click="startRename">Rename</button>
+                                <button type="button" class="danger"
+                                    :disabled="busy" @click="deleteChannel">
+                                    Delete
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="field">
+                        Feed URL <small>(add this URL to your podcast
+                            app)</small>
+                        <div class="result-url">
+                            <input
+                                ref="channelUrlInput"
+                                :value="channelFeedUrl"
+                                type="text"
+                                readonly
+                                @focus="$event.target.select()" />
+                            <button
+                                type="button"
+                                class="secondary"
+                                @click="copy(channelFeedUrl, 'channel', 'channelUrlInput')">
+                                {{ copiedKey === "channel" ? "Copied" : "Copy"
+                                }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <h3>Items</h3>
+                    <p v-if="selectedChannel.items.length === 0" class="hint">No
+                        items yet.</p>
+                    <ul v-else class="episodes">
+                        <li v-for="(item, index) in selectedChannel.items"
+                            :key="index" class="item">
+                            <img v-if="safeUrl(item.image)"
+                                :src="safeUrl(item.image)" alt loading="lazy" />
+                            <div class="item-body">
+                                <a v-if="safeUrl(item.url)"
+                                    :href="safeUrl(item.url)" target="_blank"
+                                    rel="noopener noreferrer">
+                                    {{ item.title }}
+                                </a>
+                                <span v-else>{{ item.title }}</span>
+                                <div v-if="item.added" class="date">Added {{
+                                    formatDate(item.added) }}</div>
+                                <p v-if="item.description"
+                                    class="description">{{ item.description
+                                    }}</p>
+                            </div>
+                            <button type="button" class="secondary small"
+                                :disabled="busy" @click="removeItem(index)">
+                                Remove
+                            </button>
+                        </li>
+                    </ul>
+                </section>
+
+                <section v-if="selectedChannel">
+                    <h2>Add item</h2>
+                    <form @submit.prevent="addItem">
+                        <label class="field">
+                            Media URL <small>(audio or video file, or a YouTube
+                                video)</small>
+                            <input
+                                v-model.trim="newItem.url"
+                                type="url"
+                                required
+                                placeholder="https://example.com/episode.mp3" />
+                        </label>
+                        <p v-if="isYouTubeUrl" class="hint">YouTube video: empty
+                            title, description and image are filled in from
+                            YouTube.</p>
+                        <div class="row">
+                            <label class="field">
+                                Title <small
+                                    v-if="isYouTubeUrl">(optional)</small>
+                                <input v-model.trim="newItem.title" type="text"
+                                    :required="!isYouTubeUrl" maxlength="500" />
+                            </label>
+                            <label class="field">
+                                Image URL <small>(optional)</small>
+                                <input v-model.trim="newItem.image" type="url"
+                                    placeholder="https://example.com/cover.jpg" />
+                            </label>
+                        </div>
+                        <label class="field">
+                            Description <small>(optional)</small>
+                            <textarea v-model="newItem.description"
+                                rows="4"></textarea>
+                        </label>
+                        <button type="submit" :disabled="busy">{{ addingItem ?
+                            "Adding…" : "Add item" }}</button>
+                    </form>
+                </section>
+            </template>
+
+            <dialog ref="confirmDialog" class="confirm">
+                <form method="dialog">
+                    <p>{{ confirmMessage }}</p>
+                    <div class="row actions">
+                        <button value="cancel" class="secondary"
+                            autofocus>Cancel</button>
+                        <button value="confirm" class="danger">Delete</button>
+                    </div>
+                </form>
+            </dialog>
+        </main>
+
+        <script>
+      const { createApp } = Vue;
+
+      function childByName(element, ...names) {
+        return Array.from(element.children).find((child) => names.includes(child.localName));
+      }
+
+      // Only allow http(s) links so feed content cannot inject javascript: URLs.
+      function safeUrl(value) {
+        try {
+          const parsed = new URL(value);
+          return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function formatDate(value) {
+        if (!value) return "";
+        const date = new Date(value);
+        return isNaN(date) ? value : date.toLocaleString();
+      }
+
+      function episodeLink(episode) {
+        // Atom: <link rel="alternate" href="..."/>, RSS: <link>...</link> or <enclosure url="..."/>
+        for (const link of Array.from(episode.children).filter((c) => c.localName === "link")) {
+          const rel = link.getAttribute("rel");
+          if (link.hasAttribute("href") && (!rel || rel === "alternate")) {
+            return safeUrl(link.getAttribute("href"));
+          }
+          if (link.textContent.trim()) return safeUrl(link.textContent.trim());
+        }
+        const enclosure = childByName(episode, "enclosure");
+        return enclosure ? safeUrl(enclosure.getAttribute("url")) : null;
+      }
+
+      function parseFeed(text) {
+        const doc = new DOMParser().parseFromString(text, "application/xml");
+        if (doc.getElementsByTagName("parsererror").length) {
+          throw new Error("The response is not valid XML.");
+        }
+        const root = doc.documentElement;
+        const channel = childByName(root, "channel");
+        const containers = channel ? [root, channel] : [root];
+        const episodes = containers
+          .flatMap((container) => Array.from(container.children))
+          .filter((element) => ["item", "entry"].includes(element.localName))
+          .map((episode) => ({
+            title: childByName(episode, "title")?.textContent.trim(),
+            link: episodeLink(episode),
+            date: formatDate(
+              childByName(episode, "published", "pubDate", "updated", "date")?.textContent.trim()
+            ),
+          }));
+        const title = childByName(channel || root, "title")?.textContent.trim();
+        return { title, episodes };
+      }
+
+      async function errorMessage(response) {
+        try {
+          const { detail } = await response.json();
+          if (Array.isArray(detail)) {
+            // Validation errors: [{loc: ["body", "url"], msg: "..."}, ...]
+            return detail.map((d) => (d.loc?.length ? `${d.loc.at(-1)}: ${d.msg}` : d.msg)).join("\n");
+          }
+          if (detail) return detail;
+        } catch {
+          // Response body is not JSON.
+        }
+        return `Request failed with status ${response.status}.`;
+      }
+
+      async function api(method, path, body) {
+        const options = { method };
+        if (body !== undefined) {
+          options.headers = { "Content-Type": "application/json" };
+          options.body = JSON.stringify(body);
+        }
+        const response = await fetch(path, options);
+        if (!response.ok) throw new Error(await errorMessage(response));
+        return response.status === 204 ? null : response.json();
+      }
+
+      // Relative paths, so the app also works behind a reverse proxy path prefix.
+      const channelPath = (name) => `channel/${encodeURIComponent(name)}`;
+      const emptyItem = () => ({ title: "", url: "", image: "", description: "" });
+
+      createApp({
+        data() {
+          return {
+            view: location.hash === "#channels" ? "channels" : "filter",
+            copiedKey: null,
+            // Filter view
+            url: "",
+            include: "",
+            exclude: "",
+            fields: ["title"],
+            caseSensitive: false,
+            loading: false,
+            error: "",
+            preview: null,
+            lastFetchedUrl: null,
+            // Channels view (pattern mirrors NAME_PATTERN in channels.php)
+            namePattern: "[A-Za-z0-9][A-Za-z0-9_\\-]{0,63}",
+            nameHint: "Letters, digits, '-' and '_' (max. 64, starting with a letter or digit)",
+            channelList: [],
+            selectedChannel: null,
+            newChannelName: "",
+            renaming: false,
+            renameValue: "",
+            newItem: emptyItem(),
+            addingItem: false,
+            busy: false,
+            channelError: "",
+            confirmMessage: "",
+          };
+        },
+        computed: {
+          queryString() {
+            const params = new URLSearchParams({ url: this.url });
+            if (this.include) params.append("filter", this.include);
+            if (this.exclude) params.append("exclude", this.exclude);
+            // "title" alone is the server default, so keep the URL short.
+            if (!(this.fields.length === 1 && this.fields[0] === "title")) {
+              this.fields.forEach((field) => params.append("fields", field));
+            }
+            if (this.caseSensitive) params.append("case_sensitive", "true");
+            return params.toString();
+          },
+          filteredUrl() {
+            return new URL(`filter-rss?${this.queryString}`, window.location.href).href;
+          },
+          canFetch() {
+            return this.url.length > 0 && this.fields.length > 0;
+          },
+          isStale() {
+            return this.lastFetchedUrl !== null && this.lastFetchedUrl !== this.filteredUrl;
+          },
+          channelFeedUrl() {
+            if (!this.selectedChannel) return "";
+            return new URL(`c/${encodeURIComponent(this.selectedChannel.name)}`, window.location.href).href;
+          },
+          isYouTubeUrl() {
+            return /^https?:\/\/((www|m|music)\.)?youtube\.com\/(watch\?|shorts\/|live\/|embed\/)|^https?:\/\/youtu\.be\/./i.test(
+              this.newItem.url
+            );
+          },
+        },
+        watch: {
+          filteredUrl() {
+            if (this.copiedKey === "filter") this.copiedKey = null;
+          },
+          view(view) {
+            history.replaceState(null, "", view === "channels" ? "#channels" : location.pathname + location.search);
+            if (view === "channels") this.loadChannels();
+          },
+        },
+        mounted() {
+          if (this.view === "channels") this.loadChannels();
+        },
+        methods: {
+          safeUrl,
+          formatDate,
+          async fetchPreview() {
+            if (!this.canFetch) return;
+            const requestUrl = this.filteredUrl;
+            this.loading = true;
+            this.error = "";
+            try {
+              const response = await fetch(requestUrl);
+              if (!response.ok) throw new Error(await errorMessage(response));
+              this.preview = parseFeed(await response.text());
+            } catch (exc) {
+              this.preview = null;
+              this.error = exc.message;
+            } finally {
+              this.lastFetchedUrl = requestUrl;
+              this.loading = false;
+            }
+          },
+          async copy(text, key, inputRef) {
+            try {
+              await navigator.clipboard.writeText(text);
+              this.copiedKey = key;
+            } catch {
+              // Clipboard API is unavailable outside secure contexts; let the user copy manually.
+              this.$refs[inputRef].select();
+            }
+          },
+
+          // Shows a modal confirmation dialog; resolves to true if the user confirmed.
+          askConfirmation(message) {
+            this.confirmMessage = message;
+            const dialog = this.$refs.confirmDialog;
+            dialog.returnValue = "";
+            dialog.showModal();
+            return new Promise((resolve) => {
+              dialog.addEventListener("close", () => resolve(dialog.returnValue === "confirm"), { once: true });
+            });
+          },
+          async runChannelAction(action) {
+            this.busy = true;
+            this.channelError = "";
+            try {
+              await action();
+            } catch (exc) {
+              this.channelError = exc.message;
+            } finally {
+              this.busy = false;
+            }
+          },
+          async refreshChannelList() {
+            this.channelList = await api("GET", "channel");
+          },
+          loadChannels() {
+            return this.runChannelAction(() => this.refreshChannelList());
+          },
+          selectChannel(name) {
+            return this.runChannelAction(async () => {
+              this.selectedChannel = await api("GET", channelPath(name));
+              this.renaming = false;
+              this.copiedKey = null;
+            });
+          },
+          createChannel() {
+            return this.runChannelAction(async () => {
+              this.selectedChannel = await api("POST", channelPath(this.newChannelName));
+              this.newChannelName = "";
+              this.renaming = false;
+              await this.refreshChannelList();
+            });
+          },
+          startRename() {
+            this.renameValue = this.selectedChannel.name;
+            this.renaming = true;
+            this.$nextTick(() => this.$refs.renameInput?.focus());
+          },
+          renameChannel() {
+            return this.runChannelAction(async () => {
+              if (this.renameValue !== this.selectedChannel.name) {
+                this.selectedChannel = await api("PUT", channelPath(this.selectedChannel.name), {
+                  name: this.renameValue,
+                });
+                await this.refreshChannelList();
+              }
+              this.renaming = false;
+            });
+          },
+          async deleteChannel() {
+            const { name, items } = this.selectedChannel;
+            const confirmed = await this.askConfirmation(
+              `Delete channel “${name}” with ${items.length} item(s)? This cannot be undone.`
+            );
+            if (!confirmed) return;
+            await this.runChannelAction(async () => {
+              await api("DELETE", channelPath(name));
+              this.selectedChannel = null;
+              await this.refreshChannelList();
+            });
+          },
+          async addItem() {
+            this.addingItem = true;
+            try {
+              await this.runChannelAction(async () => {
+                this.selectedChannel = await api(
+                  "POST",
+                  `${channelPath(this.selectedChannel.name)}/additem`,
+                  this.newItem
+                );
+                this.newItem = emptyItem();
+                await this.refreshChannelList();
+              });
+            } finally {
+              this.addingItem = false;
+            }
+          },
+          async removeItem(index) {
+            const { name, items } = this.selectedChannel;
+            const confirmed = await this.askConfirmation(`Remove item “${items[index].title}” from “${name}”?`);
+            if (!confirmed) return;
+            await this.runChannelAction(async () => {
+              this.selectedChannel = await api("PUT", channelPath(name), {
+                items: items.filter((_, i) => i !== index),
+              });
+              await this.refreshChannelList();
+            });
+          },
+        },
+      }).mount("#app");
+    </script>
+    </body>
+</html>
