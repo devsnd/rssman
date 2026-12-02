@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>RSSman</title>
-        <script
-            src="https://cdn.jsdelivr.net/npm/vue@3.5.46/dist/vue.global.prod.js"
-            integrity="sha384-yecw277Z8jRxFMq9QvJlrTKbJ6Mcsm0nsMCf2mi3CfQq3a/i6NGzlaiHHcp7RDir"
-            crossorigin="anonymous"></script>
-        <style>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RSSman</title>
+    <script
+      src="https://cdn.jsdelivr.net/npm/vue@3.5.46/dist/vue.global.prod.js"
+      integrity="sha384-yecw277Z8jRxFMq9QvJlrTKbJ6Mcsm0nsMCf2mi3CfQq3a/i6NGzlaiHHcp7RDir"
+      crossorigin="anonymous"></script>
+    <style>
       :root {
         --accent: #d9480f;
         --border: #d0d4d9;
@@ -34,6 +34,8 @@
         margin: 1.5rem auto;
         padding: 0 1rem;
         display: grid;
+        /* minmax(0, …): long unwrapped content (e.g. truncated URLs) must not widen the column. */
+        grid-template-columns: minmax(0, 1fr);
         gap: 1.5rem;
       }
       section {
@@ -203,6 +205,26 @@
       ul.channel-list li.selected {
         background: #fff4e6;
       }
+      ul.channel-list .truncate {
+        min-width: 0;
+        margin-left: 1rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      dl.settings {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 0.3rem 1rem;
+        margin: 0 0 1rem;
+      }
+      dl.settings dt {
+        color: var(--muted);
+      }
+      dl.settings dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
       ul.episodes li.item {
         display: flex;
         gap: 1rem;
@@ -246,312 +268,363 @@
         display: none;
       }
     </style>
-    </head>
-    <body>
-        <header><h1>RSSman</h1></header>
+  </head>
+  <body>
+    <header><h1>RSSman</h1></header>
 
-        <main id="app" v-cloak>
-            <nav class="tabs">
-                <button type="button" :class="{ active: view === 'filter' }"
-                    @click="view = 'filter'">
-                    Filter feed
-                </button>
-                <button type="button" :class="{ active: view === 'channels' }"
-                    @click="view = 'channels'">
-                    Channels
-                </button>
-            </nav>
+    <main id="app" v-cloak>
+      <nav class="tabs">
+        <button type="button" :class="{ active: view === 'filter' }"
+          @click="view = 'filter'">
+          Filter feed
+        </button>
+        <button type="button" :class="{ active: view === 'filters' }"
+          @click="view = 'filters'">
+          Filtered feeds
+        </button>
+        <button type="button" :class="{ active: view === 'channels' }"
+          @click="view = 'channels'">
+          Channels
+        </button>
+      </nav>
 
-            <template v-if="view === 'filter'">
-                <section>
-                    <h2>Feed and filters</h2>
-                    <form @submit.prevent="fetchPreview">
-                        <label class="field">
-                            Feed URL <small>(or YouTube channel URL or
-                                ID)</small>
-                            <input
-                                v-model.trim="url"
-                                type="text"
-                                required
-                                placeholder="https://example.com/podcast.xml or UCaTznQhurW5AaiYPbhEA-KA" />
-                        </label>
-                        <div class="row">
-                            <label class="field">
-                                Filter <small>(regular expression, keep matching
-                                    episodes)</small>
-                                <input v-model="include" type="text"
-                                    placeholder="e.g. Wading Through AI" />
-                            </label>
-                            <label class="field">
-                                Exclude <small>(regular expression, drop
-                                    matching episodes)</small>
-                                <input v-model="exclude" type="text"
-                                    placeholder="e.g. Trailer|Bonus" />
-                            </label>
-                        </div>
-                        <fieldset>
-                            <legend>Match against</legend>
-                            <label><input v-model="fields" type="checkbox"
-                                    value="title" /> Title</label>
-                            <label><input v-model="fields" type="checkbox"
-                                    value="description" /> Description</label>
-                            <label><input v-model="caseSensitive"
-                                    type="checkbox" /> Case-sensitive</label>
-                        </fieldset>
-                        <div class="row">
-                            <button type="submit"
-                                :disabled="!canFetch || loading">
-                                {{ loading ? "Fetching…" : "Fetch preview" }}
-                            </button>
-                            <span v-if="fields.length === 0"
-                                class="stale">Select at least one field.</span>
-                            <span v-else-if="isStale" class="stale">
-                                Settings changed since the last preview. Click
-                                “Fetch preview” to refresh.
-                            </span>
-                        </div>
-                    </form>
-                </section>
+      <template v-if="view === 'filter'">
+        <section>
+          <h2>Feed and filters</h2>
+          <form @submit.prevent="fetchPreview">
+            <label class="field">
+              Feed URL <small>(or YouTube channel URL or
+                ID)</small>
+              <input
+                v-model.trim="url"
+                type="text"
+                required
+                placeholder="https://example.com/podcast.xml or UCaTznQhurW5AaiYPbhEA-KA" />
+            </label>
+            <div class="row">
+              <label class="field">
+                Filter <small>(regular expression, keep matching
+                  episodes)</small>
+                <input v-model="include" type="text"
+                  placeholder="e.g. Wading Through AI" />
+              </label>
+              <label class="field">
+                Exclude <small>(regular expression, drop
+                  matching episodes)</small>
+                <input v-model="exclude" type="text"
+                  placeholder="e.g. Trailer|Bonus" />
+              </label>
+            </div>
+            <fieldset>
+              <legend>Match against</legend>
+              <label><input v-model="fields" type="checkbox"
+                  value="title" /> Title</label>
+              <label><input v-model="fields" type="checkbox"
+                  value="description" /> Description</label>
+              <label><input v-model="caseSensitive"
+                  type="checkbox" /> Case-sensitive</label>
+            </fieldset>
+            <div class="row">
+              <button type="submit"
+                :disabled="!canFetch || loading">
+                {{ loading ? "Fetching…" : "Fetch preview" }}
+              </button>
+              <span v-if="fields.length === 0"
+                class="stale">Select at least one field.</span>
+              <span v-else-if="isStale" class="stale">
+                Settings changed since the last preview. Click
+                “Fetch preview” to refresh.
+              </span>
+            </div>
+          </form>
+        </section>
 
-                <section v-if="url">
-                    <h2>Filtered feed URL</h2>
-                    <p class="hint">Add this URL to your podcast app.</p>
-                    <div class="result-url">
-                        <input ref="urlInput" :value="filteredUrl" type="text"
-                            readonly @focus="$event.target.select()" />
-                        <button type="button" class="secondary"
-                            @click="copy(filteredUrl, 'filter', 'urlInput')">
-                            {{ copiedKey === "filter" ? "Copied" : "Copy" }}
-                        </button>
-                    </div>
-                </section>
+        <section v-if="url">
+          <h2>Filtered feed URL</h2>
+          <p class="hint">Add this URL to your podcast app.</p>
+          <div class="result-url">
+            <input ref="urlInput" :value="filteredUrl" type="text"
+              readonly @focus="$event.target.select()" />
+            <button type="button" class="secondary"
+              @click="copy(filteredUrl, 'filter', 'urlInput')">
+              {{ copiedKey === "filter" ? "Copied" : "Copy" }}
+            </button>
+          </div>
+        </section>
 
-                <section v-if="preview">
-                    <h2>Save filter</h2>
-                    <p class="hint">Save these settings under a name to get a
-                        short feed URL.</p>
-                    <form class="row inline-form" @submit.prevent="saveFilter">
-                        <input
-                            v-model.trim="slug"
-                            type="text"
-                            required
-                            :pattern="slugPattern"
-                            :title="slugHint"
-                            placeholder="my-filter" />
-                        <button type="submit"
-                            :disabled="savingFilter || isStale">
-                            {{ savingFilter ? "Saving…" : "Save filter" }}
-                        </button>
-                    </form>
-                    <p v-if="isStale" class="stale">Fetch the preview again
-                        before saving.</p>
-                    <div v-if="saveError" class="error save-result">{{
-                        saveError }}</div>
-                    <div v-if="savedFilterUrl" class="field save-result">
-                        Saved as “{{ savedSlug }}” <small>(add this URL to
-                            your podcast app)</small>
-                        <div class="result-url">
-                            <input ref="savedUrlInput" :value="savedFilterUrl"
-                                type="text" readonly
-                                @focus="$event.target.select()" />
-                            <button type="button" class="secondary"
-                                @click="copy(savedFilterUrl, 'saved', 'savedUrlInput')">
-                                {{ copiedKey === "saved" ? "Copied" : "Copy" }}
-                            </button>
-                        </div>
-                    </div>
-                </section>
+        <section v-if="preview">
+          <h2>Save filter</h2>
+          <p class="hint">Save these settings under a name to get a
+            short feed URL.</p>
+          <form class="row inline-form" @submit.prevent="saveFilter">
+            <input
+              v-model.trim="slug"
+              type="text"
+              required
+              :pattern="slugPattern"
+              :title="slugHint"
+              placeholder="my-filter" />
+            <button type="submit"
+              :disabled="savingFilter || isStale">
+              {{ savingFilter ? "Saving…" : "Save filter" }}
+            </button>
+          </form>
+          <p v-if="isStale" class="stale">Fetch the preview again
+            before saving.</p>
+          <div v-if="saveError" class="error save-result">{{
+            saveError }}</div>
+          <div v-if="savedFilterUrl" class="field save-result">
+            Saved as “{{ savedSlug }}” <small>(add this URL to
+              your podcast app)</small>
+            <div class="result-url">
+              <input ref="savedUrlInput" :value="savedFilterUrl"
+                type="text" readonly
+                @focus="$event.target.select()" />
+              <button type="button" class="secondary"
+                @click="copy(savedFilterUrl, 'saved', 'savedUrlInput')">
+                {{ copiedKey === "saved" ? "Copied" : "Copy" }}
+              </button>
+            </div>
+          </div>
+        </section>
 
-                <section v-if="error || preview">
-                    <h2>Preview</h2>
-                    <div v-if="error" class="error">{{ error }}</div>
-                    <template v-else>
-                        <p>
-                            <strong>{{ preview.title || "Untitled feed"
-                                }}</strong>
-                            <span class="hint"> · {{ preview.episodes.length }}
-                                matching episode(s)</span>
-                        </p>
-                        <ul class="episodes">
-                            <li v-for="(episode, index) in preview.episodes"
-                                :key="index">
-                                <a v-if="episode.link" :href="episode.link"
-                                    target="_blank" rel="noopener noreferrer">
-                                    {{ episode.title || "Untitled episode" }}
-                                </a>
-                                <span v-else>{{ episode.title ||
-                                    "Untitled episode" }}</span>
-                                <div v-if="episode.date" class="date">{{
-                                    episode.date }}</div>
-                            </li>
-                        </ul>
-                    </template>
-                </section>
-            </template>
+        <section v-if="error || preview">
+          <h2>Preview</h2>
+          <div v-if="error" class="error">{{ error }}</div>
+          <feed-preview v-else :preview="preview"></feed-preview>
+        </section>
+      </template>
 
+      <template v-else-if="view === 'filters'">
+        <div v-if="filtersError" class="error">{{ filtersError }}</div>
+
+        <section>
+          <h2>Filtered feeds</h2>
+          <p v-if="filterList.length === 0" class="hint">No saved
+            filtered feeds yet. Save one in the “Filter feed” tab
+            after fetching a preview.</p>
+          <ul v-else class="channel-list">
+            <li
+              v-for="savedFilter in filterList"
+              :key="savedFilter.slug"
+              :class="{ selected: selectedFilter?.slug === savedFilter.slug }">
+              <button type="button" class="link"
+                @click="selectFilter(savedFilter)">
+                {{ savedFilter.slug }}
+              </button>
+              <span class="hint truncate">{{ savedFilter.url
+                }}</span>
+            </li>
+          </ul>
+        </section>
+
+        <section v-if="selectedFilter">
+          <h2>Filtered feed “{{ selectedFilter.slug }}”</h2>
+          <dl class="settings">
+            <dt>Feed URL</dt>
+            <dd>{{ selectedFilter.url }}</dd>
+            <dt>Filter</dt>
+            <dd>{{ selectedFilter.filter ?? "–" }}</dd>
+            <dt>Exclude</dt>
+            <dd>{{ selectedFilter.exclude ?? "–" }}</dd>
+            <dt>Match against</dt>
+            <dd>{{ selectedFilter.fields.join(", ") }}{{
+              selectedFilter.case_sensitive ? " (case-sensitive)"
+              : "" }}</dd>
+          </dl>
+          <div class="field">
+            Filtered feed URL <small>(add this URL to your podcast
+              app)</small>
+            <div class="result-url">
+              <input ref="filterFeedInput"
+                :value="selectedFilterUrl" type="text" readonly
+                @focus="$event.target.select()" />
+              <button type="button" class="secondary"
+                @click="copy(selectedFilterUrl, 'filterFeed', 'filterFeedInput')">
+                {{ copiedKey === "filterFeed" ? "Copied" :
+                "Copy" }}
+              </button>
+            </div>
+          </div>
+          <button type="button" :disabled="filterPreviewLoading"
+            @click="previewSavedFilter">
+            {{ filterPreviewLoading ? "Fetching…" : "Preview" }}
+          </button>
+        </section>
+
+        <section
+          v-if="selectedFilter && (filterPreviewError || filterPreview)">
+          <h2>Preview</h2>
+          <div v-if="filterPreviewError" class="error">{{
+            filterPreviewError }}</div>
+          <feed-preview v-else
+            :preview="filterPreview"></feed-preview>
+        </section>
+      </template>
+
+      <template v-else>
+        <div v-if="channelError" class="error">{{ channelError }}</div>
+
+        <section>
+          <h2>Channels</h2>
+          <p v-if="channelList.length === 0" class="hint">No channels
+            yet. Create one below.</p>
+          <ul v-else class="channel-list">
+            <li
+              v-for="channel in channelList"
+              :key="channel.name"
+              :class="{ selected: selectedChannel?.name === channel.name }">
+              <button type="button" class="link"
+                @click="selectChannel(channel.name)">
+                {{ channel.name }}
+              </button>
+              <span class="hint">{{ channel.item_count }}
+                item(s)</span>
+            </li>
+          </ul>
+          <form class="row inline-form"
+            @submit.prevent="createChannel">
+            <input
+              v-model.trim="newChannelName"
+              type="text"
+              required
+              :pattern="namePattern"
+              :title="nameHint"
+              placeholder="new-channel-name" />
+            <button type="submit" :disabled="busy">Create
+              channel</button>
+          </form>
+        </section>
+
+        <section v-if="selectedChannel">
+          <div class="section-header">
+            <form v-if="renaming" class="row inline-form"
+              @submit.prevent="renameChannel">
+              <input
+                ref="renameInput"
+                v-model.trim="renameValue"
+                type="text"
+                required
+                :pattern="namePattern"
+                :title="nameHint" />
+              <button type="submit" :disabled="busy">Save</button>
+              <button type="button" class="secondary"
+                @click="renaming = false">Cancel</button>
+            </form>
             <template v-else>
-                <div v-if="channelError" class="error">{{ channelError }}</div>
-
-                <section>
-                    <h2>Channels</h2>
-                    <p v-if="channelList.length === 0" class="hint">No channels
-                        yet. Create one below.</p>
-                    <ul v-else class="channel-list">
-                        <li
-                            v-for="channel in channelList"
-                            :key="channel.name"
-                            :class="{ selected: selectedChannel?.name === channel.name }">
-                            <button type="button" class="link"
-                                @click="selectChannel(channel.name)">
-                                {{ channel.name }}
-                            </button>
-                            <span class="hint">{{ channel.item_count }}
-                                item(s)</span>
-                        </li>
-                    </ul>
-                    <form class="row inline-form"
-                        @submit.prevent="createChannel">
-                        <input
-                            v-model.trim="newChannelName"
-                            type="text"
-                            required
-                            :pattern="namePattern"
-                            :title="nameHint"
-                            placeholder="new-channel-name" />
-                        <button type="submit" :disabled="busy">Create
-                            channel</button>
-                    </form>
-                </section>
-
-                <section v-if="selectedChannel">
-                    <div class="section-header">
-                        <form v-if="renaming" class="row inline-form"
-                            @submit.prevent="renameChannel">
-                            <input
-                                ref="renameInput"
-                                v-model.trim="renameValue"
-                                type="text"
-                                required
-                                :pattern="namePattern"
-                                :title="nameHint" />
-                            <button type="submit" :disabled="busy">Save</button>
-                            <button type="button" class="secondary"
-                                @click="renaming = false">Cancel</button>
-                        </form>
-                        <template v-else>
-                            <h2>Channel “{{ selectedChannel.name }}”</h2>
-                            <div class="row">
-                                <button type="button" class="secondary"
-                                    @click="startRename">Rename</button>
-                                <button type="button" class="danger"
-                                    :disabled="busy" @click="deleteChannel">
-                                    Delete
-                                </button>
-                            </div>
-                        </template>
-                    </div>
-
-                    <div class="field">
-                        Feed URL <small>(add this URL to your podcast
-                            app)</small>
-                        <div class="result-url">
-                            <input
-                                ref="channelUrlInput"
-                                :value="channelFeedUrl"
-                                type="text"
-                                readonly
-                                @focus="$event.target.select()" />
-                            <button
-                                type="button"
-                                class="secondary"
-                                @click="copy(channelFeedUrl, 'channel', 'channelUrlInput')">
-                                {{ copiedKey === "channel" ? "Copied" : "Copy"
-                                }}
-                            </button>
-                        </div>
-                    </div>
-
-                    <h3>Items</h3>
-                    <p v-if="selectedChannel.items.length === 0" class="hint">No
-                        items yet.</p>
-                    <ul v-else class="episodes">
-                        <li v-for="(item, index) in selectedChannel.items"
-                            :key="index" class="item">
-                            <img v-if="safeUrl(item.image)"
-                                :src="safeUrl(item.image)" alt loading="lazy" />
-                            <div class="item-body">
-                                <a v-if="safeUrl(item.url)"
-                                    :href="safeUrl(item.url)" target="_blank"
-                                    rel="noopener noreferrer">
-                                    {{ item.title }}
-                                </a>
-                                <span v-else>{{ item.title }}</span>
-                                <div v-if="item.added" class="date">Added {{
-                                    formatDate(item.added) }}</div>
-                                <p v-if="item.description"
-                                    class="description">{{ item.description
-                                    }}</p>
-                            </div>
-                            <button type="button" class="secondary small"
-                                :disabled="busy" @click="removeItem(index)">
-                                Remove
-                            </button>
-                        </li>
-                    </ul>
-                </section>
-
-                <section v-if="selectedChannel">
-                    <h2>Add item</h2>
-                    <form @submit.prevent="addItem">
-                        <label class="field">
-                            Media URL <small>(audio or video file, or a YouTube
-                                video)</small>
-                            <input
-                                v-model.trim="newItem.url"
-                                type="url"
-                                required
-                                placeholder="https://example.com/episode.mp3" />
-                        </label>
-                        <p v-if="isYouTubeUrl" class="hint">YouTube video: empty
-                            title, description and image are filled in from
-                            YouTube.</p>
-                        <div class="row">
-                            <label class="field">
-                                Title <small
-                                    v-if="isYouTubeUrl">(optional)</small>
-                                <input v-model.trim="newItem.title" type="text"
-                                    :required="!isYouTubeUrl" maxlength="500" />
-                            </label>
-                            <label class="field">
-                                Image URL <small>(optional)</small>
-                                <input v-model.trim="newItem.image" type="url"
-                                    placeholder="https://example.com/cover.jpg" />
-                            </label>
-                        </div>
-                        <label class="field">
-                            Description <small>(optional)</small>
-                            <textarea v-model="newItem.description"
-                                rows="4"></textarea>
-                        </label>
-                        <button type="submit" :disabled="busy">{{ addingItem ?
-                            "Adding…" : "Add item" }}</button>
-                    </form>
-                </section>
+              <h2>Channel “{{ selectedChannel.name }}”</h2>
+              <div class="row">
+                <button type="button" class="secondary"
+                  @click="startRename">Rename</button>
+                <button type="button" class="danger"
+                  :disabled="busy" @click="deleteChannel">
+                  Delete
+                </button>
+              </div>
             </template>
+          </div>
 
-            <dialog ref="confirmDialog" class="confirm">
-                <form method="dialog">
-                    <p>{{ confirmMessage }}</p>
-                    <div class="row actions">
-                        <button value="cancel" class="secondary"
-                            autofocus>Cancel</button>
-                        <button value="confirm" class="danger">Delete</button>
-                    </div>
-                </form>
-            </dialog>
-        </main>
+          <div class="field">
+            Feed URL <small>(add this URL to your podcast
+              app)</small>
+            <div class="result-url">
+              <input
+                ref="channelUrlInput"
+                :value="channelFeedUrl"
+                type="text"
+                readonly
+                @focus="$event.target.select()" />
+              <button
+                type="button"
+                class="secondary"
+                @click="copy(channelFeedUrl, 'channel', 'channelUrlInput')">
+                {{ copiedKey === "channel" ? "Copied" : "Copy"
+                }}
+              </button>
+            </div>
+          </div>
 
-        <script>
+          <h3>Items</h3>
+          <p v-if="selectedChannel.items.length === 0" class="hint">No
+            items yet.</p>
+          <ul v-else class="episodes">
+            <li v-for="(item, index) in selectedChannel.items"
+              :key="index" class="item">
+              <img v-if="safeUrl(item.image)"
+                :src="safeUrl(item.image)" alt loading="lazy" />
+              <div class="item-body">
+                <a v-if="safeUrl(item.url)"
+                  :href="safeUrl(item.url)" target="_blank"
+                  rel="noopener noreferrer">
+                  {{ item.title }}
+                </a>
+                <span v-else>{{ item.title }}</span>
+                <div v-if="item.added" class="date">Added {{
+                  formatDate(item.added) }}</div>
+                <p v-if="item.description"
+                  class="description">{{ item.description
+                  }}</p>
+              </div>
+              <button type="button" class="secondary small"
+                :disabled="busy" @click="removeItem(index)">
+                Remove
+              </button>
+            </li>
+          </ul>
+        </section>
+
+        <section v-if="selectedChannel">
+          <h2>Add item</h2>
+          <form @submit.prevent="addItem">
+            <label class="field">
+              Media URL <small>(audio or video file, or a YouTube
+                video)</small>
+              <input
+                v-model.trim="newItem.url"
+                type="url"
+                required
+                placeholder="https://example.com/episode.mp3" />
+            </label>
+            <p v-if="isYouTubeUrl" class="hint">YouTube video: empty
+              title, description and image are filled in from
+              YouTube.</p>
+            <div class="row">
+              <label class="field">
+                Title <small
+                  v-if="isYouTubeUrl">(optional)</small>
+                <input v-model.trim="newItem.title" type="text"
+                  :required="!isYouTubeUrl" maxlength="500" />
+              </label>
+              <label class="field">
+                Image URL <small>(optional)</small>
+                <input v-model.trim="newItem.image" type="url"
+                  placeholder="https://example.com/cover.jpg" />
+              </label>
+            </div>
+            <label class="field">
+              Description <small>(optional)</small>
+              <textarea v-model="newItem.description"
+                rows="4"></textarea>
+            </label>
+            <button type="submit" :disabled="busy">{{ addingItem ?
+              "Adding…" : "Add item" }}</button>
+          </form>
+        </section>
+      </template>
+
+      <dialog ref="confirmDialog" class="confirm">
+        <form method="dialog">
+          <p>{{ confirmMessage }}</p>
+          <div class="row actions">
+            <button value="cancel" class="secondary"
+              autofocus>Cancel</button>
+            <button value="confirm" class="danger">Delete</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+
+    <script>
       const { createApp } = Vue;
 
       function childByName(element, ...names) {
@@ -637,11 +710,31 @@
       // Relative paths, so the app also works behind a reverse proxy path prefix.
       const channelPath = (name) => `channel/${encodeURIComponent(name)}`;
       const emptyItem = () => ({ title: "", url: "", image: "", description: "" });
+      const VIEWS_BY_HASH = { "#filters": "filters", "#channels": "channels" };
+
+      // Episode list of a feed parsed with parseFeed().
+      const FeedPreview = {
+        props: ["preview"],
+        template: `
+          <p>
+            <strong>{{ preview.title || "Untitled feed" }}</strong>
+            <span class="hint"> · {{ preview.episodes.length }} matching episode(s)</span>
+          </p>
+          <ul class="episodes">
+            <li v-for="(episode, index) in preview.episodes" :key="index">
+              <a v-if="episode.link" :href="episode.link" target="_blank" rel="noopener noreferrer">
+                {{ episode.title || "Untitled episode" }}
+              </a>
+              <span v-else>{{ episode.title || "Untitled episode" }}</span>
+              <div v-if="episode.date" class="date">{{ episode.date }}</div>
+            </li>
+          </ul>`,
+      };
 
       createApp({
         data() {
           return {
-            view: location.hash === "#channels" ? "channels" : "filter",
+            view: VIEWS_BY_HASH[location.hash] ?? "filter",
             copiedKey: null,
             // Filter view
             url: "",
@@ -660,6 +753,13 @@
             savingFilter: false,
             saveError: "",
             savedSlug: null,
+            // Filtered feeds view
+            filterList: [],
+            selectedFilter: null,
+            filterPreview: null,
+            filterPreviewError: "",
+            filterPreviewLoading: false,
+            filtersError: "",
             // Channels view (pattern mirrors NAME_PATTERN in channels.php)
             namePattern: "[A-Za-z0-9][A-Za-z0-9_\\-]{0,63}",
             nameHint: "Letters, digits, '-' and '_' (max. 64, starting with a letter or digit)",
@@ -704,6 +804,10 @@
             if (!this.selectedChannel) return "";
             return new URL(`c/${encodeURIComponent(this.selectedChannel.name)}`, window.location.href).href;
           },
+          selectedFilterUrl() {
+            if (!this.selectedFilter) return "";
+            return new URL(`f/${encodeURIComponent(this.selectedFilter.slug)}`, window.location.href).href;
+          },
           isYouTubeUrl() {
             return /^https?:\/\/((www|m|music)\.)?youtube\.com\/(watch\?|shorts\/|live\/|embed\/)|^https?:\/\/youtu\.be\/./i.test(
               this.newItem.url
@@ -718,16 +822,20 @@
             this.saveError = "";
           },
           view(view) {
-            history.replaceState(null, "", view === "channels" ? "#channels" : location.pathname + location.search);
-            if (view === "channels") this.loadChannels();
+            history.replaceState(null, "", view === "filter" ? location.pathname + location.search : `#${view}`);
+            this.loadView();
           },
         },
         mounted() {
-          if (this.view === "channels") this.loadChannels();
+          this.loadView();
         },
         methods: {
           safeUrl,
           formatDate,
+          loadView() {
+            if (this.view === "channels") this.loadChannels();
+            if (this.view === "filters") this.loadFilters();
+          },
           async fetchPreview() {
             if (!this.canFetch) return;
             const requestUrl = this.filteredUrl;
@@ -765,6 +873,43 @@
               this.saveError = exc.message;
             } finally {
               this.savingFilter = false;
+            }
+          },
+          async loadFilters() {
+            this.filtersError = "";
+            try {
+              this.filterList = await api("GET", "filter");
+              // Show the current settings of the selected filter, or drop it if it was deleted.
+              const selected = this.filterList.find((saved) => saved.slug === this.selectedFilter?.slug) ?? null;
+              if (selected === null) this.selectFilter(null);
+              else this.selectedFilter = selected;
+            } catch (exc) {
+              this.filtersError = exc.message;
+            }
+          },
+          selectFilter(savedFilter) {
+            this.selectedFilter = savedFilter;
+            this.filterPreview = null;
+            this.filterPreviewError = "";
+            if (this.copiedKey === "filterFeed") this.copiedKey = null;
+          },
+          async previewSavedFilter() {
+            const requestUrl = this.selectedFilterUrl;
+            this.filterPreviewLoading = true;
+            this.filterPreviewError = "";
+            try {
+              const response = await fetch(requestUrl);
+              if (!response.ok) throw new Error(await errorMessage(response));
+              const preview = parseFeed(await response.text());
+              // Ignore the result if another filter was selected meanwhile.
+              if (requestUrl === this.selectedFilterUrl) this.filterPreview = preview;
+            } catch (exc) {
+              if (requestUrl === this.selectedFilterUrl) {
+                this.filterPreview = null;
+                this.filterPreviewError = exc.message;
+              }
+            } finally {
+              this.filterPreviewLoading = false;
             }
           },
           async copy(text, key, inputRef) {
@@ -875,7 +1020,9 @@
             });
           },
         },
-      }).mount("#app");
+      })
+        .component("feed-preview", FeedPreview)
+        .mount("#app");
     </script>
-    </body>
+  </body>
 </html>
